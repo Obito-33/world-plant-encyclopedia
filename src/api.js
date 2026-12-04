@@ -68,7 +68,7 @@ export async function searchCommonsImage(plant) {
       .filter(page => {
         const info = page.imageinfo?.[0];
         return info?.thumburl && info?.descriptionurl &&
-          /^https?:\\/\\//i.test(info.thumburl) &&
+          /^https?:\/\//i.test(info.thumburl) &&
           !seen.has(page.pageid);
       })
       .map(page => {
@@ -89,7 +89,7 @@ export async function searchCommonsImage(plant) {
     const metadataText = value => {
       if (!value) return "";
       const parsed = new DOMParser().parseFromString(value, "text/html");
-      return (parsed.body.textContent || "").replace(/\\s+/g, " ").trim();
+      return (parsed.body.textContent || "").replace(/\s+/g, " ").trim();
     };
 
     return {
