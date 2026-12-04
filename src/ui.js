@@ -261,6 +261,13 @@ function renderPlantKnowledge(data) {
     });
     section.append(grid);
 
+    if (!grid.children.length) {
+      const pending = document.createElement("p");
+      pending.className = "knowledge-status";
+      pending.textContent = "Verified anatomy details are being researched for this plant.";
+      section.append(pending);
+    }
+
     if (Array.isArray(anatomy.life_cycle) && anatomy.life_cycle.length) {
       const cycleTitle = document.createElement("h4");
       cycleTitle.className = "life-cycle-title";
