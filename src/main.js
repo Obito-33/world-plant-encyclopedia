@@ -1,8 +1,9 @@
+import { CONFIG } from "./config.js";
 import { fetchPublishedPlants, searchGlobalPlantSpecies } from "./api.js";
 import { signInAsAdmin, getAdminSession, clearAdminSession } from "./auth.js";
 import { renderPlantGrid, setConnectionStatus, openPlantDialog, closePlantDialog } from "./ui.js";
 /* Remove legacy credentials accidentally placed in the query string. */
-if (location.searchParams?.has?.("password")) {
+if (new URL(location.href).searchParams.has("password") || new URL(location.href).searchParams.has("email")) {
   const cleanUrl = new URL(location.href);
   cleanUrl.searchParams.delete("email");
   cleanUrl.searchParams.delete("password");
