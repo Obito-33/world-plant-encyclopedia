@@ -107,13 +107,22 @@
         <div><p class="eyebrow">RESTRICTED AREA</p><h2 id="admin-title">Administrator access<span class="heading-period">.</span></h2></div>
         <p class="section-heading__aside">Sign in with the administrator account created in Supabase.</p>
       </div>
-      <form class="admin-login" id="adminLoginForm" onsubmit="event.preventDefault()">
+      <form class="admin-login" id="adminLoginForm" method="post" action="#admin" onsubmit="event.preventDefault(); return false;">
         <label for="adminEmail">Email address</label>
         <input id="adminEmail" name="email" type="email" autocomplete="username" required>
         <label for="adminPassword">Password</label>
         <input id="adminPassword" name="password" type="password" autocomplete="current-password" required>
         <button type="submit" id="adminLoginButton">Sign in securely</button>
         <p id="adminStatus" class="connection-status" role="status" aria-live="polite">Administrator sign-in is protected by Supabase authentication and database permissions.</p>
+      </form>
+      <form class="admin-login" id="passwordRecoveryForm" hidden>
+        <h3>Set a new password</h3>
+        <label for="newAdminPassword">New password</label>
+        <input id="newAdminPassword" type="password" autocomplete="new-password" minlength="8" required>
+        <label for="confirmAdminPassword">Confirm new password</label>
+        <input id="confirmAdminPassword" type="password" autocomplete="new-password" minlength="8" required>
+        <button type="submit" id="passwordRecoveryButton">Update password</button>
+        <p id="passwordRecoveryStatus" class="connection-status" role="status" aria-live="polite">Choose a new password for your administrator account.</p>
       </form>
     </section>
 
