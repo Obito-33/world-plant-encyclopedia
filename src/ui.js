@@ -1,6 +1,6 @@
 import { CONFIG } from "./config.js";
 import { resolvePlantImage } from "./images.js";
-import { fetchGlobalPlantDetails } from "./api.js";
+import { fetchGlobalPlantDetails, fetchPlantKnowledge } from "./api.js";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 let detailRequestId = 0;
@@ -134,10 +134,21 @@ export function openPlantDialog(plant, imageElement) {
     source.hidden = true;
   }
 
+  renderKnowledgeLoading();
   modal.classList.add("open");
   modal.setAttribute("aria-hidden", "false");
   document.body.classList.add("modal-open");
   $("#detailClose").focus();
+
+  if (plant.id && !plant.gbifKey) {
+    fetchPlantKnowledge(plant.id).then(data => {
+      if (requestId !== detailRequestId || !modal.classList.contains("open")) return;
+      renderPlantKnowledge(data);
+    }).catch(error => {
+      if (requestId !== detailRequestId) return;
+      renderKnowledgeError(error);
+    });
+  }
 
   if (plant.gbifKey) {
     fetchGlobalPlantDetails(plant.gbifKey).then(details => {
@@ -187,6 +198,101 @@ export function openPlantDialog(plant, imageElement) {
       $("#detailCommonNames").textContent = "Common-name information could not be loaded.";
       console.warn("GBIF plant detail enrichment failed:", error);
     });
+  }
+}
+
+
+function renderKnowledgeLoading() {
+  let container = $("#detailKnowledge");
+  if (!container) return;
+  container.replaceChildren();
+  const note = document.createElement("p");
+  note.className = "knowledge-status";
+  note.textContent = "Loading detailed plant knowledge…";
+  container.append(note);
+}
+
+function renderKnowledgeError(error) {
+  const container = $("#detailKnowledge");
+  if (!container) return;
+  container.replaceChildren();
+  const note = document.createElement("p");
+  note.className = "knowledge-status";
+  note.textContent = "Detailed knowledge is not available right now. Please try again later.";
+  container.append(note);
+  console.warn("Plant knowledge loading failed:", error);
+}
+
+function renderPlantKnowledge(data) {
+  const container = $("#detailKnowledge");
+  if (!container) return;
+  container.replaceChildren();
+  const language = $("#language").value;
+  const sections = [
+    ["Uses & purposes", data.plant_uses || [], item => [
+      item.use_category, item.plant_part && `Part: ${item.plant_part}`,
+      item.use_description, item.condition_or_purpose && `Purpose: ${item.condition_or_purpose}`,
+      `Evidence: ${item.evidence_level.replaceAll("_", " ")}`,
+      item.safety_notes && `Safety: ${item.safety_notes}`
+    ].filter(Boolean)],
+    ["Preparation & cooking", data.plant_preparations || [], item => [
+      item.title, item.preparation_type,
+      ...(Array.isArray(item.plant_parts) ? item.plant_parts : []),
+      ...(Array.isArray(item.ingredients) ? item.ingredients.map(value => typeof value === "string" ? value : JSON.stringify(value)) : []),
+      ...(Array.isArray(item.instructions) ? item.instructions.map((value, index) => `${index + 1}. ${typeof value === "string" ? value : JSON.stringify(value)}`) : []),
+      item.serving_or_usage_notes, item.safety_warnings && `Warning: ${item.safety_warnings}`
+    ].filter(Boolean)],
+    ["Cultivation & growing", data.plant_cultivation || [], item => [
+      item.propagation_methods?.length && `Propagation: ${item.propagation_methods.join(", ")}`,
+      item.sowing_season && `Sowing season: ${item.sowing_season}`,
+      item.sowing_depth && `Sowing depth: ${item.sowing_depth}`,
+      item.seed_spacing && `Seed spacing: ${item.seed_spacing}`,
+      item.germination_time && `Germination: ${item.germination_time}`,
+      item.soil_texture && `Soil: ${item.soil_texture}`,
+      item.soil_ph && `Soil pH: ${item.soil_ph}`,
+      item.drainage && `Drainage: ${item.drainage}`,
+      item.sunlight && `Sunlight: ${item.sunlight}`,
+      item.watering && `Watering: ${item.watering}`,
+      item.temperature_range && `Temperature: ${item.temperature_range}`,
+      item.climate && `Climate: ${item.climate}`,
+      item.fertilizer_notes, ...(Array.isArray(item.growing_steps) ? item.growing_steps.map((step, index) => `${index + 1}. ${typeof step === "string" ? step : JSON.stringify(step)}`) : []),
+      item.harvest_notes && `Harvest: ${item.harvest_notes}`
+    ].filter(Boolean)],
+    ["Sources & references", data.plant_sources || [], item => [
+      item.title, item.authors, item.publisher, item.publication_year,
+      item.license, item.page_start && `Pages: ${item.page_start}${item.page_end ? `–${item.page_end}` : ""}`,
+      item.citation_note
+    ].filter(Boolean)]
+  ];
+  for (const [heading, records, describe] of sections) {
+    const section = document.createElement("section");
+    section.className = "detail-section knowledge-section";
+    const title = document.createElement("h3");
+    title.textContent = heading;
+    section.append(title);
+    if (!records.length) {
+      const empty = document.createElement("p");
+      empty.textContent = "No verified entries have been added yet.";
+      section.append(empty);
+    } else {
+      records.filter(item => !item.language_code || item.language_code === language || language === "en")
+        .forEach(record => {
+          const article = document.createElement("article");
+          article.className = "knowledge-entry";
+          describe(record).forEach(line => {
+            const paragraph = document.createElement("p");
+            paragraph.textContent = String(line);
+            article.append(paragraph);
+          });
+          if (record.source_id) {
+            const sourceNote = document.createElement("small");
+            sourceNote.textContent = "Linked source reference";
+            article.append(sourceNote);
+          }
+          section.append(article);
+        });
+    }
+    container.append(section);
   }
 }
 
