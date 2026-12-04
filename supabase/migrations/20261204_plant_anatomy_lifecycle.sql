@@ -145,14 +145,14 @@ returns trigger
 language plpgsql
 security definer
 set search_path = public
-as $
+as $plant_profile$
 begin
   insert into public.plant_anatomy (plant_id, reviewed)
   values (new.id, false)
   on conflict (plant_id) do nothing;
   return new;
 end;
-$;
+$plant_profile$;
 
 drop trigger if exists plants_create_anatomy_profile on public.plants;
 create trigger plants_create_anatomy_profile
