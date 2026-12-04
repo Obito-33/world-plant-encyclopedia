@@ -85,6 +85,7 @@ export async function searchGlobalPlantSpecies(term, offset = 0, limit = 24) {
     .filter(item => item.kingdom === "Plantae" && item.rank === "SPECIES" && item.taxonomicStatus === "ACCEPTED")
     .map(item => ({
       id: `gbif-${item.key}`,
+      gbifKey: item.key,
       name: item.vernacularName || item.canonicalName || item.scientificName,
       scientific_name: item.scientificName || item.canonicalName,
       family: item.family || "",
