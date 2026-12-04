@@ -107,7 +107,7 @@
         <div><p class="eyebrow">RESTRICTED AREA</p><h2 id="admin-title">Administrator access<span class="heading-period">.</span></h2></div>
         <p class="section-heading__aside">Sign in with the administrator account created in Supabase.</p>
       </div>
-      <form class="admin-login" id="adminLoginForm">
+      <form class="admin-login" id="adminLoginForm" onsubmit="event.preventDefault()">
         <label for="adminEmail">Email address</label>
         <input id="adminEmail" name="email" type="email" autocomplete="username" required>
         <label for="adminPassword">Password</label>
