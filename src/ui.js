@@ -268,10 +268,67 @@ function renderPlantKnowledge(data) {
       section.append(pending);
     }
 
-    if (Array.isArray(anatomy.life_cycle) && anatomy.life_cycle.length) {
+    const stages = (data.plant_life_cycle_stages || [])
+      .filter(stage => !stage.language_code || stage.language_code === language || language === "en")
+      .sort((a, b) => a.stage_order - b.stage_order);
+    if (stages.length) {
       const cycleTitle = document.createElement("h4");
       cycleTitle.className = "life-cycle-title";
-      cycleTitle.textContent = "Life-cycle stages";
+      cycleTitle.textContent = language === "ta" ? "வாழ்க்கைச் சுழற்சி நிலைகள்" : "Life-cycle journey";
+      const timeline = document.createElement("ol");
+      timeline.className = "life-cycle-timeline";
+      stages.forEach(stage => {
+        const item = document.createElement("li");
+        item.className = "life-cycle-stage";
+        const marker = document.createElement("span");
+        marker.className = "life-cycle-stage__marker";
+        marker.setAttribute("aria-hidden", "true");
+        marker.textContent = String(stage.stage_order).padStart(2, "0");
+        const body = document.createElement("div");
+        body.className = "life-cycle-stage__body";
+        const title = document.createElement("h5");
+        title.textContent = stage.stage_name;
+        body.append(title);
+        if (stage.stage_description) {
+          const description = document.createElement("p");
+          description.textContent = stage.stage_description;
+          body.append(description);
+        }
+        if (stage.duration_text || stage.duration_min_days !== null || stage.duration_max_days !== null) {
+          const duration = document.createElement("small");
+          const range = stage.duration_min_days !== null && stage.duration_max_days !== null
+            ? `${stage.duration_min_days}–${stage.duration_max_days} days`
+            : stage.duration_min_days !== null ? `From ${stage.duration_min_days} days`
+            : stage.duration_max_days !== null ? `Up to ${stage.duration_max_days} days` : "";
+          duration.textContent = stage.duration_text || range;
+          body.append(duration);
+        }
+        if (stage.image_url && /^https?:\\/\\//i.test(stage.image_url)) {
+          const image = document.createElement("img");
+          image.className = "life-cycle-stage__image";
+          image.src = stage.image_url;
+          image.alt = stage.stage_name;
+          image.loading = "lazy";
+          image.referrerPolicy = "no-referrer";
+          image.addEventListener("error", () => image.remove(), { once: true });
+          body.append(image);
+        }
+        if (stage.source_id && stage.image_source_url) {
+          const source = document.createElement("a");
+          source.href = stage.image_source_url;
+          source.target = "_blank";
+          source.rel = "noopener noreferrer";
+          source.textContent = "Image source ↗";
+          body.append(source);
+        }
+        item.append(marker, body);
+        timeline.append(item);
+      });
+      section.append(cycleTitle, timeline);
+    } else if (Array.isArray(anatomy.life_cycle) && anatomy.life_cycle.length) {
+      const cycleTitle = document.createElement("h4");
+      cycleTitle.className = "life-cycle-title";
+      cycleTitle.textContent = language === "ta" ? "வாழ்க்கைச் சுழற்சி நிலைகள்" : "Life-cycle stages";
       const list = document.createElement("ol");
       list.className = "life-cycle-list";
       anatomy.life_cycle.forEach(stage => {
