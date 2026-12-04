@@ -43,7 +43,49 @@ function setCategory(category, sourceButton) {
 function renderGlobalResults() {
   const grid = $("#globalPlantGrid");
   const fragment = document.createDocumentFragment();
-  renderPlantGridInto(fragment, state.globalResults, (plant, image) => openPlantDialog(plant, image));
+  state.globalResults.forEach(plant => {
+    const card = document.createElement("article");
+    card.className = "plant-card";
+    card.tabIndex = 0;
+    card.setAttribute("role", "button");
+    card.setAttribute("aria-label", `View details for ${plant.name}`);
+
+    const image = document.createElement("img");
+    image.className = "plant-card__image";
+    image.src = plant.image_url || "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=900";
+    image.alt = `${plant.name} plant`;
+    image.loading = "lazy";
+    image.decoding = "async";
+
+    const content = document.createElement("div");
+    content.className = "plant-info";
+    const tag = document.createElement("span");
+    tag.className = "plant-tag";
+    tag.textContent = plant.category || "Global species";
+    const title = document.createElement("h3");
+    title.textContent = plant.name || "Unnamed species";
+    const description = document.createElement("p");
+    description.textContent = plant.description || "Taxonomic record from GBIF.";
+    const scientific = document.createElement("p");
+    scientific.className = "scientific";
+    scientific.textContent = plant.scientific_name || "";
+    const meta = document.createElement("p");
+    meta.className = "plant-extra";
+    meta.textContent = [plant.family, plant.genus].filter(Boolean).join(" · ");
+    content.append(tag, title, description, scientific);
+    if (meta.textContent) content.append(meta);
+    card.append(image, content);
+    const activate = () => openPlantDialog(plant, image);
+    card.addEventListener("click", activate);
+    card.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        activate();
+      }
+    });
+    fragment.append(card);
+    import("./images.js").then(({ resolvePlantImage }) => resolvePlantImage(plant, image, document.createElement("small")));
+  });
   grid.replaceChildren(fragment);
   $("#globalStatus").textContent = state.globalLoading
     ? "Searching the global botanical index…"
