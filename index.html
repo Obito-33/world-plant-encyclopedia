@@ -13,6 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="src/main.js"></script>
+  <script type="module" src="src/admin.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -107,7 +108,7 @@
         <div><p class="eyebrow">RESTRICTED AREA</p><h2 id="admin-title">Administrator access<span class="heading-period">.</span></h2></div>
         <p class="section-heading__aside">Sign in with the administrator account created in Supabase.</p>
       </div>
-      <form class="admin-login" id="adminLoginForm" method="post" action="#admin" onsubmit="event.preventDefault(); return false;">
+      <form class="admin-login" id="adminLoginForm" method="post" action="#admin" onsubmit="return false;">
         <label for="adminEmail">Email address</label>
         <input id="adminEmail" name="email" type="email" autocomplete="username" required>
         <label for="adminPassword">Password</label>
