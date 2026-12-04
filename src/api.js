@@ -210,7 +210,7 @@ export async function fetchGlobalPlantDetails(key) {
 
 /** Load reviewed knowledge records attached to a published plant. */
 export async function fetchPlantKnowledge(plantId) {
-  const tables = ["plant_uses", "plant_preparations", "plant_cultivation", "plant_anatomy", "plant_sources"];
+  const tables = ["plant_uses", "plant_preparations", "plant_cultivation", "plant_anatomy", "plant_life_cycle_stages", "plant_sources"];
   const headers = { apikey: CONFIG.supabaseKey, Authorization: `Bearer ${CONFIG.supabaseKey}` };
   const entries = await Promise.all(tables.map(async table => {
     const query = new URLSearchParams({ select: "*", plant_id: `eq.${plantId}`, order: "created_at.asc" });
