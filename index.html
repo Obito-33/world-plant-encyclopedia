@@ -92,6 +92,23 @@
   <p>Bringing botanical knowledge from around the world into one
      accessible, multilingual encyclopedia.</p>
 </section>
+<div class="plant-modal" id="plantModal" aria-hidden="true">
+  <div class="plant-modal-backdrop" data-close-modal></div>
+  <section class="plant-detail-panel" role="dialog" aria-modal="true" aria-labelledby="detailName">
+    <button class="detail-close" id="detailClose" aria-label="Close plant details">×</button>
+    <img class="detail-image" id="detailImage" src="" alt="">
+    <div class="detail-content">
+      <span class="plant-tag" id="detailCategory">Plant</span>
+      <h2 id="detailName">Plant name</h2>
+      <p class="detail-scientific" id="detailScientific"></p>
+      <p class="detail-description" id="detailDescription"></p>
+      <div class="detail-facts" id="detailFacts"></div>
+      <section class="detail-section"><h3>About this plant</h3><p id="detailAbout"></p></section>
+      <section class="detail-section"><h3>Medicinal uses</h3><p id="detailUses"></p></section>
+      <section class="detail-section"><h3>Translations</h3><p id="detailTranslations"></p></section>
+    </div>
+  </section>
+</div>
 </main>
 
 <footer>
