@@ -57,6 +57,10 @@ function renderGlobalResults() {
     image.loading = "lazy";
     image.decoding = "async";
 
+    const credit = document.createElement("small");
+    credit.className = "image-credit";
+    credit.hidden = true;
+
     const content = document.createElement("div");
     content.className = "plant-info";
     const tag = document.createElement("span");
@@ -74,7 +78,7 @@ function renderGlobalResults() {
     meta.textContent = [plant.family, plant.genus].filter(Boolean).join(" · ");
     content.append(tag, title, description, scientific);
     if (meta.textContent) content.append(meta);
-    card.append(image, content);
+    card.append(image, credit, content);
     const activate = () => openPlantDialog(plant, image);
     card.addEventListener("click", activate);
     card.addEventListener("keydown", event => {
@@ -84,7 +88,7 @@ function renderGlobalResults() {
       }
     });
     fragment.append(card);
-    import("./images.js").then(({ resolvePlantImage }) => resolvePlantImage(plant, image, document.createElement("small")));
+    import("./images.js").then(({ resolvePlantImage }) => resolvePlantImage(plant, image, credit));
   });
   grid.replaceChildren(fragment);
   $("#globalStatus").textContent = state.globalLoading
