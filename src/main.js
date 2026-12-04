@@ -1,11 +1,16 @@
-import { fetchPublishedPlants } from "./api.js";
+import { fetchPublishedPlants, searchGlobalPlantSpecies } from "./api.js";
 import { renderPlantGrid, setConnectionStatus, openPlantDialog, closePlantDialog } from "./ui.js";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const state = {
   plants: [],
   category: "",
-  searchTerm: ""
+  searchTerm: "",
+  globalQuery: "",
+  globalOffset: 0,
+  globalTotal: 0,
+  globalResults: [],
+  globalLoading: false
 };
 
 function getVisiblePlants() {
@@ -32,6 +37,95 @@ function setCategory(category, sourceButton) {
     button.setAttribute("aria-pressed", String(selected));
   });
   render();
+}
+
+function renderGlobalResults() {
+  const grid = $("#globalPlantGrid");
+  const fragment = document.createDocumentFragment();
+  renderPlantGridInto(fragment, state.globalResults, (plant, image) => openPlantDialog(plant, image));
+  grid.replaceChildren(fragment);
+  $("#globalStatus").textContent = state.globalLoading
+    ? "Searching the global botanical index…"
+    : state.globalResults.length
+      ? `Showing ${state.globalResults.length.toLocaleString()} of ${state.globalTotal.toLocaleString()} matching records · Source: GBIF`
+      : "Search a plant name to explore the global species index.";
+  $("#loadMoreGlobal").hidden = state.globalLoading || state.globalResults.length === 0 || state.globalOffset >= state.globalTotal;
+  $("#globalEmpty").hidden = state.globalLoading || state.globalResults.length > 0 || !state.globalQuery;
+}
+
+function renderPlantGridInto(fragment, plants, onSelect) {
+  plants.forEach(plant => {
+    const card = document.createElement("article");
+    card.className = "plant-card";
+    card.tabIndex = 0;
+    card.setAttribute("role", "button");
+    card.setAttribute("aria-label", `View details for ${plant.name}`);
+
+    const image = document.createElement("img");
+    image.className = "plant-card__image";
+    image.src = plant.image_url || "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=900";
+    image.alt = `${plant.name} plant`;
+    image.loading = "lazy";
+    image.decoding = "async";
+    const credit = document.createElement("small");
+    credit.className = "image-credit";
+    credit.hidden = true;
+    const content = document.createElement("div");
+    content.className = "plant-info";
+    const tag = document.createElement("span");
+    tag.className = "plant-tag";
+    tag.textContent = plant.category;
+    const title = document.createElement("h3");
+    title.textContent = plant.name;
+    const description = document.createElement("p");
+    description.textContent = plant.description;
+    const scientific = document.createElement("p");
+    scientific.className = "scientific";
+    scientific.textContent = plant.scientific_name;
+    const meta = document.createElement("p");
+    meta.className = "plant-extra";
+    meta.textContent = [plant.family, plant.genus].filter(Boolean).join(" · ");
+    content.append(tag, title, description, scientific);
+    if (meta.textContent) content.append(meta);
+    card.append(image, credit, content);
+    const activate = () => onSelect(plant, image);
+    card.addEventListener("click", activate);
+    card.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        activate();
+      }
+    });
+    fragment.append(card);
+    import("./images.js").then(({ resolvePlantImage }) => resolvePlantImage(plant, image, credit));
+  });
+}
+
+async function loadGlobalSpecies({ append = false } = {}) {
+  const term = $("#globalSearchInput").value.trim();
+  if (!term || state.globalLoading) return;
+  state.globalQuery = term;
+  state.globalLoading = true;
+  if (!append) {
+    state.globalOffset = 0;
+    state.globalResults = [];
+    state.globalTotal = 0;
+  }
+  renderGlobalResults();
+  $("#loadMoreGlobal").disabled = true;
+  try {
+    const page = await searchGlobalPlantSpecies(term, state.globalOffset, 24);
+    state.globalResults = append ? [...state.globalResults, ...page.results] : page.results;
+    state.globalOffset = page.offset + page.limit;
+    state.globalTotal = page.count;
+  } catch (error) {
+    console.error("Global plant search failed:", error);
+    $("#globalStatus").textContent = error.message || "Unable to search global species right now.";
+  } finally {
+    state.globalLoading = false;
+    $("#loadMoreGlobal").disabled = false;
+    renderGlobalResults();
+  }
 }
 
 async function initialise() {
@@ -88,5 +182,11 @@ $("[data-close-modal]").addEventListener("click", closePlantDialog);
 document.addEventListener("keydown", event => {
   if (event.key === "Escape") closePlantDialog();
 });
+
+$("#globalSearchForm").addEventListener("submit", event => {
+  event.preventDefault();
+  loadGlobalSpecies();
+});
+$("#loadMoreGlobal").addEventListener("click", () => loadGlobalSpecies({ append: true }));
 
 initialise();
