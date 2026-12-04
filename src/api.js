@@ -64,3 +64,42 @@ export async function searchCommonsImage(plant) {
     creator: info.extmetadata?.Artist?.value || info.extmetadata?.Credit?.value || "Wikimedia Commons contributor"
   };
 }
+
+
+/** Search GBIF's global taxonomic backbone for accepted plant species. */
+export async function searchGlobalPlantSpecies(term, offset = 0, limit = 24) {
+  const query = new URLSearchParams({
+    q: term,
+    rank: "SPECIES",
+    status: "ACCEPTED",
+    higherTaxonKey: "6",
+    limit: String(limit),
+    offset: String(offset)
+  });
+  const response = await fetchWithTimeout(`https://api.gbif.org/v1/species/search?${query}`);
+  if (!response.ok) {
+    if (response.status === 429) throw new Error("GBIF is receiving many requests. Please wait a moment and try again.");
+    throw new Error(`Global species service returned ${response.status}`);
+  }
+  const data = await response.json();
+  const results = (data.results || [])
+    .filter(item => item.kingdom === "Plantae" && item.rank === "SPECIES" && item.status === "ACCEPTED")
+    .map(item => ({
+      id: `gbif-${item.key}`,
+      name: item.vernacularName || item.canonicalName || item.scientificName,
+      scientific_name: item.scientificName || item.canonicalName,
+      family: item.family || "",
+      genus: item.genus || "",
+      kingdom: item.kingdom || "Plantae",
+      category: "Global species",
+      country: "",
+      habitat: "",
+      description: "Accepted plant species in the GBIF taxonomic backbone.",
+      medicinal_uses: "",
+      lifespan: "",
+      image_url: "",
+      translations: {},
+      gbifUrl: `https://www.gbif.org/species/${item.key}`
+    }));
+  return { results, count: data.count || 0, offset: data.offset || offset, limit: data.limit || limit };
+}
