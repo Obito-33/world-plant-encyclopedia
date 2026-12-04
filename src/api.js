@@ -71,8 +71,7 @@ export async function searchGlobalPlantSpecies(term, offset = 0, limit = 24) {
   const query = new URLSearchParams({
     q: term,
     rank: "SPECIES",
-    status: "ACCEPTED",
-    higherTaxonKey: "6",
+    highertaxon_key: "6",
     limit: String(limit),
     offset: String(offset)
   });
@@ -83,7 +82,7 @@ export async function searchGlobalPlantSpecies(term, offset = 0, limit = 24) {
   }
   const data = await response.json();
   const results = (data.results || [])
-    .filter(item => item.kingdom === "Plantae" && item.rank === "SPECIES" && item.status === "ACCEPTED")
+    .filter(item => item.kingdom === "Plantae" && item.rank === "SPECIES" && item.taxonomicStatus === "ACCEPTED")
     .map(item => ({
       id: `gbif-${item.key}`,
       name: item.vernacularName || item.canonicalName || item.scientificName,
