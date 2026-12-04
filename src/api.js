@@ -102,3 +102,68 @@ export async function searchGlobalPlantSpecies(term, offset = 0, limit = 24) {
     }));
   return { results, count: data.count || 0, offset: data.offset || offset, limit: data.limit || limit };
 }
+
+
+/** Fetch detailed taxonomy and descriptive data for a GBIF backbone taxon. */
+export async function fetchGlobalPlantDetails(key) {
+  const base = `https://api.gbif.org/v1/species/${encodeURIComponent(key)}`;
+  const getJson = async url => {
+    const response = await fetchWithTimeout(url);
+    if (!response.ok) throw new Error(`GBIF detail request failed (${response.status})`);
+    return response.json();
+  };
+  const optionalList = async endpoint => {
+    try {
+      const payload = await getJson(`${base}/${endpoint}`);
+      return payload.results || [];
+    } catch (error) {
+      console.warn(`GBIF ${endpoint} data unavailable:`, error);
+      return [];
+    }
+  };
+
+  const [taxon, vernacularNames, descriptions, distributions, profiles] = await Promise.all([
+    getJson(`${base}?language=en`),
+    optionalList("vernacularNames"),
+    optionalList("descriptions"),
+    optionalList("distributions"),
+    optionalList("speciesProfiles")
+  ]);
+
+  const englishDescription = descriptions.find(item =>
+    (!item.language || item.language.toLowerCase().startsWith("en")) &&
+    item.description && item.description.trim().length > 30
+  ) || descriptions.find(item => item.description && item.description.trim().length > 30);
+
+  const commonNames = [...new Set(
+    vernacularNames.map(item => item.vernacularName).filter(Boolean)
+  )].slice(0, 12);
+
+  const recordedPlaces = [...new Set(
+    distributions.map(item => item.locality).filter(Boolean)
+  )].slice(0, 8);
+
+  const habitats = [...new Set(
+    profiles.flatMap(item => [item.habitat, item.lifeForm, item.lifeFormDescription]).filter(Boolean)
+  )].slice(0, 6);
+
+  return {
+    taxonomy: {
+      kingdom: taxon.kingdom,
+      phylum: taxon.phylum,
+      class: taxon.class,
+      order: taxon.order,
+      family: taxon.family,
+      genus: taxon.genus,
+      species: taxon.species,
+      rank: taxon.rank,
+      status: taxon.taxonomicStatus,
+      authorship: taxon.authorship
+    },
+    commonNames,
+    description: englishDescription?.description || "",
+    descriptionSource: englishDescription?.source || "",
+    recordedPlaces,
+    habitats
+  };
+}
