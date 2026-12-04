@@ -303,7 +303,7 @@ function renderPlantKnowledge(data) {
           duration.textContent = stage.duration_text || range;
           body.append(duration);
         }
-        if (stage.image_url && /^https?:\\/\\//i.test(stage.image_url)) {
+        if (stage.image_url && /^https?:\/\//i.test(stage.image_url)) {
           const image = document.createElement("img");
           image.className = "life-cycle-stage__image";
           image.src = stage.image_url;
