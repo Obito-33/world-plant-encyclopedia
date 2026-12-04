@@ -10,7 +10,8 @@ const state = {
   globalOffset: 0,
   globalTotal: 0,
   globalResults: [],
-  globalLoading: false
+  globalLoading: false,
+  globalError: ""
 };
 
 function getVisiblePlants() {
@@ -46,7 +47,9 @@ function renderGlobalResults() {
   grid.replaceChildren(fragment);
   $("#globalStatus").textContent = state.globalLoading
     ? "Searching the global botanical index…"
-    : state.globalResults.length
+    : state.globalError
+      ? state.globalError
+      : state.globalResults.length
       ? `Showing ${state.globalResults.length.toLocaleString()} of ${state.globalTotal.toLocaleString()} matching records · Source: GBIF`
       : "Search a plant name to explore the global species index.";
   $("#loadMoreGlobal").hidden = state.globalLoading || state.globalResults.length === 0 || state.globalOffset >= state.globalTotal;
@@ -105,6 +108,7 @@ async function loadGlobalSpecies({ append = false } = {}) {
   const term = $("#globalSearchInput").value.trim();
   if (!term || state.globalLoading) return;
   state.globalQuery = term;
+  state.globalError = "";
   state.globalLoading = true;
   if (!append) {
     state.globalOffset = 0;
@@ -118,9 +122,10 @@ async function loadGlobalSpecies({ append = false } = {}) {
     state.globalResults = append ? [...state.globalResults, ...page.results] : page.results;
     state.globalOffset = page.offset + page.limit;
     state.globalTotal = page.count;
+    state.globalError = "";
   } catch (error) {
     console.error("Global plant search failed:", error);
-    $("#globalStatus").textContent = error.message || "Unable to search global species right now.";
+    state.globalError = error.message || "Unable to search global species right now.";
   } finally {
     state.globalLoading = false;
     $("#loadMoreGlobal").disabled = false;
