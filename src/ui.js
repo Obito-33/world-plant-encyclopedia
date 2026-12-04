@@ -1,7 +1,9 @@
 import { CONFIG } from "./config.js";
 import { resolvePlantImage } from "./images.js";
+import { fetchGlobalPlantDetails } from "./api.js";
 
 const $ = (selector, root = document) => root.querySelector(selector);
+let detailRequestId = 0;
 
 export function createPlantCard(plant, onSelect) {
   const card = document.createElement("article");
@@ -79,6 +81,7 @@ export function setConnectionStatus(message, state = "info") {
 
 export function openPlantDialog(plant, imageElement) {
   const modal = $("#plantModal");
+  const requestId = ++detailRequestId;
   const translation = plant.translations?.[$("#language").value] || {};
   $("#detailImage").src = imageElement?.src || plant.image_url || CONFIG.fallbackImage;
   $("#detailImage").alt = plant.name || "Plant";
@@ -87,6 +90,10 @@ export function openPlantDialog(plant, imageElement) {
   $("#detailScientific").textContent = plant.scientific_name || "";
   $("#detailDescription").textContent = translation.description || plant.description || "Information will be added soon.";
   $("#detailAbout").textContent = translation.about || plant.description || "Information will be added soon.";
+  $("#detailCommonNames").textContent = "Loading common names…";
+  $("#detailCommonNamesSection").hidden = !plant.gbifKey;
+  $("#detailUses").closest(".detail-section").hidden = Boolean(plant.gbifKey);
+  $("#detailTranslations").closest(".detail-section").hidden = Boolean(plant.gbifKey);
   $("#detailUses").textContent = translation.medicinal_uses || plant.medicinal_uses || "Not available yet.";
 
   const facts = [
@@ -131,10 +138,61 @@ export function openPlantDialog(plant, imageElement) {
   modal.setAttribute("aria-hidden", "false");
   document.body.classList.add("modal-open");
   $("#detailClose").focus();
+
+  if (plant.gbifKey) {
+    fetchGlobalPlantDetails(plant.gbifKey).then(details => {
+      if (requestId !== detailRequestId || !modal.classList.contains("open")) return;
+      const names = details.commonNames;
+      $("#detailCommonNames").textContent = names.length ? names.join(" · ") : "No common names are recorded in this GBIF entry.";
+      $("#detailDescription").textContent = details.description || "No descriptive text is available in this taxonomic record.";
+      $("#detailAbout").textContent = details.habitats.length
+        ? `Recorded habitat / life-form information: ${details.habitats.join(", ")}.`
+        : "Taxonomic information supplied by the GBIF Backbone Taxonomy.";
+      const facts = [
+        ["Kingdom", details.taxonomy.kingdom],
+        ["Phylum", details.taxonomy.phylum],
+        ["Class", details.taxonomy.class],
+        ["Order", details.taxonomy.order],
+        ["Family", details.taxonomy.family],
+        ["Genus", details.taxonomy.genus],
+        ["Species", details.taxonomy.species],
+        ["Rank", details.taxonomy.rank],
+        ["Taxonomic status", details.taxonomy.status],
+        ["Authorship", details.taxonomy.authorship],
+        ["Recorded distribution", details.recordedPlaces.join(", ")],
+        ["Habitat / life form", details.habitats.join(", ")]
+      ];
+      const factsFragment = document.createDocumentFragment();
+      facts.filter(([, value]) => value).forEach(([label, value]) => {
+        const item = document.createElement("div");
+        item.className = "detail-fact";
+        const caption = document.createElement("span");
+        caption.textContent = label;
+        const detail = document.createElement("strong");
+        detail.textContent = value;
+        item.append(caption, detail);
+        factsFragment.append(item);
+      });
+      $("#detailFacts").replaceChildren(factsFragment);
+
+      const source = $("#detailSource");
+      if (details.descriptionSource) {
+        const note = document.createElement("p");
+        note.textContent = `Description source: ${details.descriptionSource}`;
+        source.append(note);
+      }
+      source.hidden = false;
+    }).catch(error => {
+      if (requestId !== detailRequestId) return;
+      $("#detailCommonNames").textContent = "Common-name information could not be loaded.";
+      console.warn("GBIF plant detail enrichment failed:", error);
+    });
+  }
 }
 
 export function closePlantDialog() {
   const modal = $("#plantModal");
+  detailRequestId += 1;
   modal.classList.remove("open");
   modal.setAttribute("aria-hidden", "true");
   document.body.classList.remove("modal-open");
