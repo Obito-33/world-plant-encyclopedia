@@ -1,56 +1,24 @@
-
-const plants = [
-  {
-    name: "Neem",
-    scientific: "Azadirachta indica",
-    category: "Trees",
-    description: "A tropical tree widely known for its traditional uses.",
-    image: "https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?w=700"
-  },
-  {
-    name: "Rose",
-    scientific: "Rosa",
-    category: "Flowers",
-    description: "A flowering plant famous for its beautiful blooms.",
-    image: "https://images.unsplash.com/photo-1494972308805-463bc619d34e?w=700"
-  },
-  {
-    name: "Aloe Vera",
-    scientific: "Aloe barbadensis miller",
-    category: "Medicinal",
-    description: "A succulent plant used in skincare and traditional remedies.",
-    image: "https://images.unsplash.com/photo-1501004318641-b39e6451bec6?w=700"
-  },
-  {
-    name: "Tulsi",
-    scientific: "Ocimum tenuiflorum",
-    category: "Herbs",
-    description: "An aromatic herb used in traditional Indian practices.",
-    image: "https://images.unsplash.com/photo-1504545102780-26774c1bb073?w=700"
-  },
-  {
-    name: "Cactus",
-    scientific: "Cactaceae",
-    category: "Cactus",
-    description: "A desert-adapted plant that stores water in its tissues.",
-    image: "https://images.unsplash.com/photo-1459411552884-841db9b3cc2a?w=700"
-  },
-  {
-    name: "Lotus",
-    scientific: "Nelumbo nucifera",
-    category: "Aquatic",
-    description: "An aquatic flowering plant with distinctive floating leaves.",
-    image: "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=700"
-  }
-];
+// WORLD PLANT ENCYCLOPEDIA — Supabase connection
+const SUPABASE_URL = "https://gagcyyanawdzcwjuwrnw.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_yJK1RFoQAm1AbkebchpwyA_Iwyl4XgR";
+const PLANTS_API = `${SUPABASE_URL}/rest/v1/plants`;
 
 const grid = document.getElementById("plantGrid");
 const searchInput = document.getElementById("searchInput");
 const emptyMessage = document.getElementById("emptyMessage");
+const statusMessage = document.getElementById("connectionStatus");
+let plants = [];
+let activeCategory = "";
+
+function setStatus(message, state = "") {
+  if (!statusMessage) return;
+  statusMessage.textContent = message;
+  statusMessage.dataset.state = state;
+  statusMessage.hidden = !message;
+}
 
 function displayPlants(list) {
   grid.innerHTML = "";
-
   emptyMessage.hidden = list.length !== 0;
 
   list.forEach(plant => {
@@ -58,74 +26,105 @@ function displayPlants(list) {
     card.className = "plant-card";
 
     const img = document.createElement("img");
-    img.src = plant.image;
-    img.alt = plant.name;
+    img.src = plant.image_url || "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=700";
+    img.alt = plant.name || "Plant";
     img.loading = "lazy";
+    img.onerror = () => {
+      img.src = "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=700";
+    };
 
     const info = document.createElement("div");
     info.className = "plant-info";
 
     const tag = document.createElement("span");
     tag.className = "plant-tag";
-    tag.textContent = plant.category;
+    tag.textContent = plant.category || "Plant";
 
     const heading = document.createElement("h3");
-    heading.textContent = plant.name;
+    heading.textContent = plant.name || "Unnamed plant";
 
     const description = document.createElement("p");
-    description.textContent = plant.description;
+    description.textContent = plant.description || "Plant information will be added soon.";
 
     const scientific = document.createElement("p");
     scientific.className = "scientific";
-    scientific.textContent = plant.scientific;
+    scientific.textContent = plant.scientific_name || "";
 
-    info.append(tag, heading, description, scientific);
+    const extra = document.createElement("p");
+    extra.className = "plant-extra";
+    const details = [plant.family, plant.country, plant.habitat].filter(Boolean);
+    extra.textContent = details.join(" • ");
+
+    info.append(tag, heading, description);
+    if (scientific.textContent) info.appendChild(scientific);
+    if (extra.textContent) info.appendChild(extra);
     card.append(img, info);
     grid.appendChild(card);
   });
 }
 
-function searchPlants() {
+function filterPlants() {
   const term = searchInput.value.trim().toLowerCase();
-
-  const filtered = plants.filter(plant =>
-    plant.name.toLowerCase().includes(term) ||
-    plant.scientific.toLowerCase().includes(term) ||
-    plant.category.toLowerCase().includes(term)
-  );
-
+  const filtered = plants.filter(plant => {
+    const matchesCategory = !activeCategory || plant.category === activeCategory;
+    const searchable = [
+      plant.name, plant.scientific_name, plant.category, plant.country,
+      plant.family, plant.habitat, plant.description, plant.medicinal_uses
+    ].filter(Boolean).join(" ").toLowerCase();
+    return matchesCategory && searchable.includes(term);
+  });
   displayPlants(filtered);
 }
 
-document.getElementById("searchBtn")
-  .addEventListener("click", searchPlants);
+async function loadPlants() {
+  setStatus("Connecting to the plant database...");
+  try {
+    const response = await fetch(
+      `${PLANTS_API}?select=id,name,scientific_name,family,category,country,habitat,description,medicinal_uses,lifespan,image_url,translations&is_published=eq.true&order=name.asc`,
+      {
+        headers: {
+          apikey: SUPABASE_PUBLISHABLE_KEY,
+          Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
+        }
+      }
+    );
 
-searchInput.addEventListener("input", searchPlants);
+    if (!response.ok) {
+      const detail = await response.text();
+      throw new Error(`Database request failed (${response.status}). ${detail}`);
+    }
+
+    plants = await response.json();
+    setStatus(plants.length
+      ? `Successfully connected • ${plants.length} plants loaded from Supabase`
+      : "Connected to Supabase, but no published plants were found.", plants.length ? "success" : "empty");
+    filterPlants();
+  } catch (error) {
+    console.error("Supabase connection error:", error);
+    plants = [];
+    displayPlants([]);
+    setStatus("Could not load plants. Check the Supabase Data API and the public SELECT policy, then refresh. Details: " + error.message, "error");
+  }
+}
+
+document.getElementById("searchBtn").addEventListener("click", filterPlants);
+searchInput.addEventListener("input", filterPlants);
 
 document.querySelectorAll(".category").forEach(button => {
   button.addEventListener("click", () => {
-    document.querySelectorAll(".category")
-      .forEach(item => item.classList.remove("active"));
-
+    document.querySelectorAll(".category").forEach(item => item.classList.remove("active"));
     button.classList.add("active");
-
-    const category = button.dataset.category;
-
-    displayPlants(plants.filter(plant =>
-      plant.category === category
-    ));
-
-    document.getElementById("explore")
-      .scrollIntoView({ behavior: "smooth" });
+    activeCategory = button.dataset.category;
+    filterPlants();
+    document.getElementById("explore").scrollIntoView({ behavior: "smooth" });
   });
 });
 
-document.getElementById("showAll")
-  .addEventListener("click", () => {
-    searchInput.value = "";
-    document.querySelectorAll(".category")
-      .forEach(item => item.classList.remove("active"));
-    displayPlants(plants);
-  });
+document.getElementById("showAll").addEventListener("click", () => {
+  searchInput.value = "";
+  activeCategory = "";
+  document.querySelectorAll(".category").forEach(item => item.classList.remove("active"));
+  filterPlants();
+});
 
-displayPlants(plants);
+loadPlants();
