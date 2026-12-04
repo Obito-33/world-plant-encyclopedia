@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Explore the World Plant Encyclopedia">
+  <title>World Plant Encyclopedia</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<header class="navbar">
+  <a href="#" class="logo">🌿 WORLD<span>PLANTS</span></a>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#explore">Explore</a>
+    <a href="#categories">Categories</a>
+    <a href="#about">About</a>
+  </nav>
+  <select id="language">
+    <option value="en">English</option>
+    <option value="ta">தமிழ்</option>
+  </select>
+</header>
+
+<main>
+<section class="hero" id="home">
+  <div class="hero-content">
+    <span class="eyebrow">THE GLOBAL BOTANICAL LIBRARY</span>
+    <h1>Discover the<br><span>World of Plants.</span></h1>
+    <p>Explore nature's incredible diversity. Discover plants,
+       their scientific secrets, habitats and uses.</p>
+
+    <div class="search-box">
+      <span>⌕</span>
+      <input id="searchInput" type="search"
+        placeholder="Search plants, flowers, trees...">
+      <button id="searchBtn">Explore</button>
+    </div>
+
+    <div class="hero-stats">
+      <div><strong>🌍 Global</strong><small>Plant Discovery</small></div>
+      <div><strong>🌱 Diverse</strong><small>Plant Species</small></div>
+      <div><strong>📚 Knowledge</strong><small>Scientific Library</small></div>
+    </div>
+  </div>
+  <div class="hero-image">
+    <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1000" alt="Lush green forest">
+    <div class="image-label">Explore Nature's Wonders</div>
+  </div>
+</section>
+
+<section class="section" id="categories">
+  <div class="section-heading">
+    <div>
+      <span class="eyebrow">EXPLORE BY TYPE</span>
+      <h2>Plant Categories</h2>
+      <p>Discover different groups of plants.</p>
+    </div>
+  </div>
+
+  <div class="category-grid">
+    <button class="category" data-category="Trees">🌳<b>Trees</b></button>
+    <button class="category" data-category="Flowers">🌺<b>Flowers</b></button>
+    <button class="category" data-category="Medicinal">🌿<b>Medicinal</b></button>
+    <button class="category" data-category="Herbs">🍃<b>Herbs</b></button>
+    <button class="category" data-category="Cactus">🌵<b>Cactus</b></button>
+    <button class="category" data-category="Aquatic">🪷<b>Aquatic</b></button>
+  </div>
+</section>
+
+<section class="section explore-section" id="explore">
+  <div class="section-heading">
+    <div>
+      <span class="eyebrow">BOTANICAL COLLECTION</span>
+      <h2>Explore Plants</h2>
+      <p>Start discovering the amazing world of plants.</p>
+    </div>
+    <button class="clear-btn" id="showAll">View All Plants ↗</button>
+  </div>
+  <div class="plant-grid" id="plantGrid"></div>
+  <p id="emptyMessage" class="empty" hidden>No plants found. Try another search.</p>
+</section>
+
+<section class="about" id="about">
+  <span class="eyebrow">OUR MISSION</span>
+  <h2>Every Plant Has a Story.</h2>
+  <p>Bringing botanical knowledge from around the world into one
+     accessible, multilingual encyclopedia.</p>
+</section>
+</main>
+
+<footer>
+  <div class="logo">🌿 WORLD<span>PLANTS</span></div>
+  <p>Explore. Discover. Protect Nature.</p>
+  <small>© 2026 World Plant Encyclopedia</small>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
