@@ -1,6 +1,14 @@
 import { fetchPublishedPlants, searchGlobalPlantSpecies } from "./api.js";
 import { signInAsAdmin, getAdminSession, clearAdminSession } from "./auth.js";
 import { renderPlantGrid, setConnectionStatus, openPlantDialog, closePlantDialog } from "./ui.js";
+/* Remove legacy credentials accidentally placed in the query string. */
+if (location.searchParams?.has?.("password")) {
+  const cleanUrl = new URL(location.href);
+  cleanUrl.searchParams.delete("email");
+  cleanUrl.searchParams.delete("password");
+  history.replaceState(null, "", cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+}
+
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const state = {
@@ -247,6 +255,7 @@ initialise();
 const adminForm = $("#adminLoginForm");
 adminForm.addEventListener("submit", async event => {
   event.preventDefault();
+  event.preventDefault();
   const button = $("#adminLoginButton");
   const status = $("#adminStatus");
   button.disabled = true;
@@ -273,4 +282,56 @@ if (existingAdminSession?.access_token && existingAdminSession.expires_at > Date
   $("#adminStatus").textContent = `Administrator session available: ${existingAdminSession.email}`;
 } else if (existingAdminSession) {
   clearAdminSession();
+}
+
+
+/* Supabase password-recovery links return a short-lived access token in the URL hash. */
+const recoveryParams = new URLSearchParams(location.hash.replace(/^#/, ""));
+if (recoveryParams.get("type") === "recovery" && recoveryParams.get("access_token")) {
+  const recoveryForm = $("#passwordRecoveryForm");
+  const loginForm = $("#adminLoginForm");
+  recoveryForm.hidden = false;
+  loginForm.hidden = true;
+  $("#admin-title").textContent = "Reset administrator password";
+  $("#admin").scrollIntoView({ behavior: "smooth", block: "start" });
+  $("#passwordRecoveryStatus").textContent = "Enter and confirm your new password.";
+  recoveryForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const password = $("#newAdminPassword").value;
+    const confirm = $("#confirmAdminPassword").value;
+    const status = $("#passwordRecoveryStatus");
+    const button = $("#passwordRecoveryButton");
+    if (password !== confirm) {
+      status.dataset.state = "error";
+      status.textContent = "The passwords do not match.";
+      return;
+    }
+    button.disabled = true;
+    button.textContent = "Updating password…";
+    try {
+      const response = await fetch(`${CONFIG.supabaseUrl}/auth/v1/user`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: CONFIG.supabaseKey,
+          Authorization: `Bearer ${recoveryParams.get("access_token")}`
+        },
+        body: JSON.stringify({ password })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.msg || result.message || "Password update failed. Request a new recovery link.");
+      status.dataset.state = "success";
+      status.textContent = "Password updated successfully. You can now sign in with your new password.";
+      recoveryForm.reset();
+      recoveryForm.hidden = true;
+      loginForm.hidden = false;
+      history.replaceState(null, "", location.pathname + "#admin");
+    } catch (error) {
+      status.dataset.state = "error";
+      status.textContent = error.message;
+    } finally {
+      button.disabled = false;
+      button.textContent = "Update password";
+    }
+  });
 }
