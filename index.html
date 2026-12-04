@@ -28,6 +28,7 @@
       <a href="#global-explorer">Global Index</a>
       <a href="#categories">Categories</a>
       <a href="#about">About</a>
+      <a href="#admin">Admin</a>
     </nav>
     <label class="language-control">
       <span class="visually-hidden">Choose language</span>
@@ -99,6 +100,21 @@
       <p class="empty-state" id="globalEmpty" hidden>No matching accepted plant species found. Try another name.</p>
       <div class="global-more"><button class="text-button" id="loadMoreGlobal" type="button" hidden>Load more species ↓</button></div>
       <p class="data-attribution">Taxonomic names and classification provided by <a href="https://www.gbif.org/" target="_blank" rel="noopener noreferrer">GBIF</a>. Records open at their original source.</p>
+    </section>
+
+    <section class="section admin-section" id="admin" aria-labelledby="admin-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">RESTRICTED AREA</p><h2 id="admin-title">Administrator access<span class="heading-period">.</span></h2></div>
+        <p class="section-heading__aside">Sign in with the administrator account created in Supabase.</p>
+      </div>
+      <form class="admin-login" id="adminLoginForm">
+        <label for="adminEmail">Email address</label>
+        <input id="adminEmail" name="email" type="email" autocomplete="username" required>
+        <label for="adminPassword">Password</label>
+        <input id="adminPassword" name="password" type="password" autocomplete="current-password" required>
+        <button type="submit" id="adminLoginButton">Sign in securely</button>
+        <p id="adminStatus" class="connection-status" role="status" aria-live="polite">Administrator sign-in is protected by Supabase authentication and database permissions.</p>
+      </form>
     </section>
 
     <section class="mission" id="about" aria-labelledby="mission-title">
