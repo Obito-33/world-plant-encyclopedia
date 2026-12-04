@@ -228,11 +228,66 @@ function renderPlantKnowledge(data) {
   if (!container) return;
   container.replaceChildren();
   const language = $("#language").value;
+  const anatomyRecords = data.plant_anatomy || [];
+  const anatomy = anatomyRecords.find(item => !item.language_code || item.language_code === language) || anatomyRecords[0];
+  if (anatomy) {
+    const section = document.createElement("section");
+    section.className = "detail-section knowledge-section anatomy-section";
+    const heading = document.createElement("h3");
+    heading.textContent = "Plant Anatomy & Life Cycle";
+    section.append(heading);
+
+    const anatomyFields = [
+      ["Growth form", anatomy.growth_form],
+      ["Root system", anatomy.root_system],
+      ["Stem structure", anatomy.stem_structure],
+      ["Leaf structure", anatomy.leaf_structure],
+      ["Flower structure", anatomy.flower_structure],
+      ["Fruit & seed", anatomy.fruit_and_seed],
+      ["Life-cycle type", anatomy.life_cycle_type],
+      ["Biological notes", anatomy.biological_notes]
+    ];
+    const grid = document.createElement("div");
+    grid.className = "anatomy-grid";
+    anatomyFields.filter(([, value]) => value).forEach(([label, value]) => {
+      const item = document.createElement("article");
+      item.className = "anatomy-fact";
+      const title = document.createElement("h4");
+      title.textContent = label;
+      const paragraph = document.createElement("p");
+      paragraph.textContent = value;
+      item.append(title, paragraph);
+      grid.append(item);
+    });
+    section.append(grid);
+
+    if (Array.isArray(anatomy.life_cycle) && anatomy.life_cycle.length) {
+      const cycleTitle = document.createElement("h4");
+      cycleTitle.className = "life-cycle-title";
+      cycleTitle.textContent = "Life-cycle stages";
+      const list = document.createElement("ol");
+      list.className = "life-cycle-list";
+      anatomy.life_cycle.forEach(stage => {
+        const item = document.createElement("li");
+        item.textContent = typeof stage === "string" ? stage : (stage.title || stage.description || JSON.stringify(stage));
+        list.append(item);
+      });
+      section.append(cycleTitle, list);
+    }
+    if (anatomy.source_id) {
+      const sourceNote = document.createElement("small");
+      sourceNote.className = "anatomy-source-note";
+      sourceNote.textContent = "Linked botanical reference";
+      section.append(sourceNote);
+    }
+    container.append(section);
+  }
+
   const sections = [
     ["Uses & purposes", data.plant_uses || [], item => [
       item.use_category, item.plant_part && `Part: ${item.plant_part}`,
       item.use_description, item.condition_or_purpose && `Purpose: ${item.condition_or_purpose}`,
-      `Evidence: ${item.evidence_level.replaceAll("_", " ")}`,
+      `Evidence: ${(item.evidence_level || "not specified").replaceAll("_", " ")}`,
       item.safety_notes && `Safety: ${item.safety_notes}`
     ].filter(Boolean)],
     ["Preparation & cooking", data.plant_preparations || [], item => [
