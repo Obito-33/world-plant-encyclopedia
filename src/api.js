@@ -206,3 +206,17 @@ export async function fetchGlobalPlantDetails(key) {
     habitats
   };
 }
+
+
+/** Load reviewed knowledge records attached to a published plant. */
+export async function fetchPlantKnowledge(plantId) {
+  const tables = ["plant_uses", "plant_preparations", "plant_cultivation", "plant_sources"];
+  const headers = { apikey: CONFIG.supabaseKey, Authorization: `Bearer ${CONFIG.supabaseKey}` };
+  const entries = await Promise.all(tables.map(async table => {
+    const query = new URLSearchParams({ select: "*", plant_id: `eq.${plantId}`, order: "created_at.asc" });
+    const response = await fetchWithTimeout(`${CONFIG.supabaseUrl}/rest/v1/${table}?${query}`, { headers });
+    if (!response.ok) throw new Error(`Unable to load ${table} (${response.status})`);
+    return [table, await response.json()];
+  }));
+  return Object.fromEntries(entries);
+}
