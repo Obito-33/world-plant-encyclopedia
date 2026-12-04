@@ -1,122 +1,118 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Explore the World Plant Encyclopedia">
-  <title>World Plant Encyclopedia</title>
-  <link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102d22">
+  <meta name="description" content="Discover plants from every corner of the world with the World Plant Encyclopedia. Explore botanical profiles, habitats, families and uses.">
+  <meta name="color-scheme" content="light">
+  <title>World Plant Encyclopedia — Discover the Living World</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://images.unsplash.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="src/main.js"></script>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
 
-<header class="navbar">
-  <a href="#" class="logo">🌿 WORLD<span>PLANTS</span></a>
-  <nav>
-    <a href="#home">Home</a>
-    <a href="#explore">Explore</a>
-    <a href="#categories">Categories</a>
-    <a href="#about">About</a>
-  </nav>
-  <select id="language">
-    <option value="en">English</option>
-    <option value="ta">தமிழ்</option>
-  </select>
-</header>
+  <header class="site-header">
+    <a class="brand" href="#home" aria-label="World Plants home">
+      <span class="brand__mark" aria-hidden="true">✳</span>
+      <span>WORLD<span class="brand__accent">PLANTS</span></span>
+    </a>
+    <nav class="primary-nav" aria-label="Main navigation">
+      <a href="#home">Home</a>
+      <a href="#explore">Explore</a>
+      <a href="#categories">Categories</a>
+      <a href="#about">About</a>
+    </nav>
+    <label class="language-control">
+      <span class="visually-hidden">Choose language</span>
+      <select id="language" name="language">
+        <option value="en">English</option>
+        <option value="ta">தமிழ்</option>
+      </select>
+    </label>
+  </header>
 
-<main>
-<section class="hero" id="home">
-  <div class="hero-content">
-    <span class="eyebrow">THE GLOBAL BOTANICAL LIBRARY</span>
-    <h1>Discover the<br><span>World of Plants.</span></h1>
-    <p>Explore nature's incredible diversity. Discover plants,
-       their scientific secrets, habitats and uses.</p>
+  <main id="main-content">
+    <section class="hero" id="home" aria-labelledby="hero-title">
+      <div class="hero__copy">
+        <p class="eyebrow"><span class="eyebrow__line"></span> THE GLOBAL BOTANICAL LIBRARY</p>
+        <h1 id="hero-title">A world of plants.<br><em>Endless discovery.</em></h1>
+        <p class="hero__intro">Explore the remarkable diversity of plant life — from familiar garden flowers to extraordinary species across the globe.</p>
+        <form class="search" id="searchForm" role="search">
+          <span class="search__icon" aria-hidden="true">⌕</span>
+          <label class="visually-hidden" for="searchInput">Search plants</label>
+          <input id="searchInput" type="search" name="q" placeholder="Search by plant, family or habitat…" autocomplete="off">
+          <button type="submit">Discover <span aria-hidden="true">↗</span></button>
+        </form>
+        <div class="hero__footnote"><span class="status-dot" aria-hidden="true"></span> A growing collection of botanical knowledge</div>
+      </div>
+      <figure class="hero__visual">
+        <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1400&q=85" alt="Sunlight filtering through a lush green forest" fetchpriority="high">
+        <figcaption><span>01 / OUR LIVING PLANET</span><strong>Nature, in all its forms.</strong></figcaption>
+      </figure>
+      <div class="hero__ornament" aria-hidden="true">W</div>
+    </section>
 
-    <div class="search-box">
-      <span>⌕</span>
-      <input id="searchInput" type="search"
-        placeholder="Search plants, flowers, trees...">
-      <button id="searchBtn">Explore</button>
-    </div>
+    <section class="section categories-section" id="categories" aria-labelledby="categories-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">EXPLORE THE COLLECTION</p><h2 id="categories-title">Find your nature.</h2></div>
+        <p class="section-heading__aside">A world of botanical forms,<br>grouped for curious minds.</p>
+      </div>
+      <div class="category-grid" role="group" aria-label="Filter plants by category">
+        <button class="category" type="button" data-category="Trees" aria-pressed="false"><span aria-hidden="true">♧</span><b>Trees</b></button>
+        <button class="category" type="button" data-category="Flowers" aria-pressed="false"><span aria-hidden="true">✿</span><b>Flowers</b></button>
+        <button class="category" type="button" data-category="Medicinal" aria-pressed="false"><span aria-hidden="true">❋</span><b>Medicinal</b></button>
+        <button class="category" type="button" data-category="Herbs" aria-pressed="false"><span aria-hidden="true">❧</span><b>Herbs</b></button>
+        <button class="category" type="button" data-category="Cactus" aria-pressed="false"><span aria-hidden="true">♧</span><b>Cactus</b></button>
+        <button class="category" type="button" data-category="Aquatic" aria-pressed="false"><span aria-hidden="true">❀</span><b>Aquatic</b></button>
+      </div>
+    </section>
 
-    <div class="hero-stats">
-      <div><strong>🌍 Global</strong><small>Plant Discovery</small></div>
-      <div><strong>🌱 Diverse</strong><small>Plant Species</small></div>
-      <div><strong>📚 Knowledge</strong><small>Scientific Library</small></div>
-    </div>
+    <section class="section collection-section" id="explore" aria-labelledby="collection-title">
+      <div class="section-heading section-heading--collection">
+        <div><p class="eyebrow">THE BOTANICAL INDEX</p><h2 id="collection-title">Explore plants<span class="heading-period">.</span></h2><p class="section-heading__aside">Discover their stories, science and place in our world.</p></div>
+        <button class="text-button" id="showAll" type="button">View all plants <span aria-hidden="true">↗</span></button>
+      </div>
+      <p class="connection-status" id="connectionStatus" role="status" aria-live="polite">Connecting to the botanical collection…</p>
+      <div class="plant-grid" id="plantGrid" aria-live="polite" aria-busy="true"></div>
+      <p class="empty-state" id="emptyMessage" hidden>No plants found. Try another search or category.</p>
+    </section>
+
+    <section class="mission" id="about" aria-labelledby="mission-title">
+      <p class="eyebrow">OUR PURPOSE</p>
+      <h2 id="mission-title">Every plant has a story.<br><em>Every story matters.</em></h2>
+      <p>Bringing botanical knowledge from around the world into one accessible, growing encyclopedia — inspiring discovery and respect for the natural world.</p>
+      <span class="mission__seal" aria-hidden="true">✳</span>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand brand--footer" href="#home"><span class="brand__mark" aria-hidden="true">✳</span><span>WORLD<span class="brand__accent">PLANTS</span></span></a>
+    <p>Explore. Discover. Protect nature.</p>
+    <small>© 2026 World Plant Encyclopedia</small>
+  </footer>
+
+  <div class="plant-modal" id="plantModal" aria-hidden="true">
+    <button class="plant-modal__backdrop" type="button" data-close-modal aria-label="Close plant details"></button>
+    <section class="plant-detail-panel" role="dialog" aria-modal="true" aria-labelledby="detailName">
+      <button class="detail-close" id="detailClose" type="button" aria-label="Close details">×</button>
+      <img class="detail-image" id="detailImage" src="" alt="">
+      <div class="detail-content">
+        <span class="plant-tag" id="detailCategory">Plant</span>
+        <h2 id="detailName">Plant name</h2>
+        <p class="detail-scientific" id="detailScientific"></p>
+        <p class="detail-description" id="detailDescription"></p>
+        <div class="detail-facts" id="detailFacts"></div>
+        <section class="detail-section"><h3>About this plant</h3><p id="detailAbout"></p></section>
+        <section class="detail-section"><h3>Medicinal uses</h3><p id="detailUses"></p></section>
+        <section class="detail-section"><h3>Translations</h3><p id="detailTranslations"></p></section>
+      </div>
+    </section>
   </div>
-  <div class="hero-image">
-    <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1000" alt="Lush green forest">
-    <div class="image-label">Explore Nature's Wonders</div>
-  </div>
-</section>
-
-<section class="section" id="categories">
-  <div class="section-heading">
-    <div>
-      <span class="eyebrow">EXPLORE BY TYPE</span>
-      <h2>Plant Categories</h2>
-      <p>Discover different groups of plants.</p>
-    </div>
-  </div>
-
-  <div class="category-grid">
-    <button class="category" data-category="Trees">🌳<b>Trees</b></button>
-    <button class="category" data-category="Flowers">🌺<b>Flowers</b></button>
-    <button class="category" data-category="Medicinal">🌿<b>Medicinal</b></button>
-    <button class="category" data-category="Herbs">🍃<b>Herbs</b></button>
-    <button class="category" data-category="Cactus">🌵<b>Cactus</b></button>
-    <button class="category" data-category="Aquatic">🪷<b>Aquatic</b></button>
-  </div>
-</section>
-
-<section class="section explore-section" id="explore">
-  <div class="section-heading">
-    <div>
-      <span class="eyebrow">BOTANICAL COLLECTION</span>
-      <h2>Explore Plants</h2>
-      <p>Start discovering the amazing world of plants.</p>
-    </div>
-    <button class="clear-btn" id="showAll">View All Plants ↗</button>
-  </div>
-  <p id="connectionStatus" class="connection-status" role="status">Connecting to the plant database...</p>
-  <div class="plant-grid" id="plantGrid"></div>
-  <p id="emptyMessage" class="empty" hidden>No plants found. Try another search.</p>
-</section>
-
-<section class="about" id="about">
-  <span class="eyebrow">OUR MISSION</span>
-  <h2>Every Plant Has a Story.</h2>
-  <p>Bringing botanical knowledge from around the world into one
-     accessible, multilingual encyclopedia.</p>
-</section>
-<div class="plant-modal" id="plantModal" aria-hidden="true">
-  <div class="plant-modal-backdrop" data-close-modal></div>
-  <section class="plant-detail-panel" role="dialog" aria-modal="true" aria-labelledby="detailName">
-    <button class="detail-close" id="detailClose" aria-label="Close plant details">×</button>
-    <img class="detail-image" id="detailImage" src="" alt="">
-    <div class="detail-content">
-      <span class="plant-tag" id="detailCategory">Plant</span>
-      <h2 id="detailName">Plant name</h2>
-      <p class="detail-scientific" id="detailScientific"></p>
-      <p class="detail-description" id="detailDescription"></p>
-      <div class="detail-facts" id="detailFacts"></div>
-      <section class="detail-section"><h3>About this plant</h3><p id="detailAbout"></p></section>
-      <section class="detail-section"><h3>Medicinal uses</h3><p id="detailUses"></p></section>
-      <section class="detail-section"><h3>Translations</h3><p id="detailTranslations"></p></section>
-    </div>
-  </section>
-</div>
-</main>
-
-<footer>
-  <div class="logo">🌿 WORLD<span>PLANTS</span></div>
-  <p>Explore. Discover. Protect Nature.</p>
-  <small>© 2026 World Plant Encyclopedia</small>
-</footer>
-
-<script src="script.js"></script>
 </body>
 </html>
