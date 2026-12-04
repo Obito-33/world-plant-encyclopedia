@@ -60,6 +60,13 @@
   .plant-grid{max-width:1320px;margin:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.35rem}
   .connection-status,.empty-state{max-width:1320px;margin:0 auto 1.4rem;color:var(--muted);font-size:.83rem}
   .empty-state{text-align:center;padding:3rem}
+  .global-section{border-top:1px solid var(--line)}
+  .global-search{max-width:720px;margin:0 auto 1.2rem;padding:.45rem;display:flex;gap:.7rem;border:1px solid var(--line);border-radius:999px;background:white;box-shadow:var(--shadow-soft)}
+  .global-search input{flex:1;min-width:0;border:0;outline:0;padding:.7rem 1rem;background:transparent;font-size:.85rem}
+  .global-search button{border:0;border-radius:999px;background:var(--forest);color:white;padding:.85rem 1.25rem;font-size:.75rem;font-weight:700;white-space:nowrap}
+  .global-more{text-align:center;margin-top:2rem}
+  .data-attribution{margin-top:1.4rem;text-align:center;color:var(--muted);font-size:.72rem}
+  .data-attribution a{color:var(--forest);font-weight:700}
   .mission{position:relative;overflow:hidden;padding:clamp(5rem,10vw,9rem) 1.5rem;text-align:center;background:var(--forest);color:white}
   .mission>*:not(.mission__seal){position:relative;z-index:1}
   .mission>p:last-of-type{max-width:620px;margin:1.3rem auto 0;color:#c4d2c6}
@@ -170,6 +177,8 @@
   .plant-card__image{height:230px}
   .collection-section{padding-inline:1rem}
   .site-footer{padding-block:1.5rem;flex-direction:column;justify-content:center;text-align:center}
+  .global-search{border-radius:16px;flex-direction:column}
+  .global-search button{padding:1rem}
   .detail-image{height:240px}
   .detail-facts{grid-template-columns:1fr}
   .plant-modal{padding:.55rem}
