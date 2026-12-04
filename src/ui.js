@@ -91,7 +91,8 @@ export function openPlantDialog(plant, imageElement) {
 
   const facts = [
     ["Family", plant.family], ["Origin / Country", plant.country],
-    ["Habitat", plant.habitat], ["Lifespan", plant.lifespan]
+    ["Habitat", plant.habitat], ["Lifespan", plant.lifespan],
+    ["Kingdom", plant.kingdom], ["Genus", plant.genus]
   ];
   const factsContainer = $("#detailFacts");
   const fragment = document.createDocumentFragment();
@@ -111,6 +112,20 @@ export function openPlantDialog(plant, imageElement) {
   $("#detailTranslations").textContent = languages.length
     ? `Translation data available: ${languages.join(", ")}`
     : "More translations will be added soon.";
+
+  const source = $("#detailSource");
+  source.replaceChildren();
+  if (plant.gbifUrl) {
+    const sourceLink = document.createElement("a");
+    sourceLink.href = plant.gbifUrl;
+    sourceLink.target = "_blank";
+    sourceLink.rel = "noopener noreferrer";
+    sourceLink.textContent = "View taxonomic record on GBIF ↗";
+    source.append(sourceLink);
+    source.hidden = false;
+  } else {
+    source.hidden = true;
+  }
 
   modal.classList.add("open");
   modal.setAttribute("aria-hidden", "false");
