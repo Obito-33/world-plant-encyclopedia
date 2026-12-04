@@ -1,4 +1,5 @@
 import { fetchPublishedPlants, searchGlobalPlantSpecies } from "./api.js";
+import { signInAsAdmin, getAdminSession, clearAdminSession } from "./auth.js";
 import { renderPlantGrid, setConnectionStatus, openPlantDialog, closePlantDialog } from "./ui.js";
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -241,3 +242,35 @@ $("#globalSearchForm").addEventListener("submit", event => {
 $("#loadMoreGlobal").addEventListener("click", () => loadGlobalSpecies({ append: true }));
 
 initialise();
+
+
+const adminForm = $("#adminLoginForm");
+adminForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = $("#adminLoginButton");
+  const status = $("#adminStatus");
+  button.disabled = true;
+  button.textContent = "Verifying access…";
+  status.dataset.state = "info";
+  status.textContent = "Checking your Supabase account and administrator permission…";
+  try {
+    const session = await signInAsAdmin($("#adminEmail").value.trim(), $("#adminPassword").value);
+    status.dataset.state = "success";
+    status.textContent = `Administrator verified: ${session.email}. Admin tools will be added in the next step.`;
+    adminForm.reset();
+  } catch (error) {
+    status.dataset.state = "error";
+    status.textContent = error.message || "Unable to sign in.";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Sign in securely";
+  }
+});
+
+const existingAdminSession = getAdminSession();
+if (existingAdminSession?.access_token && existingAdminSession.expires_at > Date.now()) {
+  $("#adminStatus").dataset.state = "success";
+  $("#adminStatus").textContent = `Administrator session available: ${existingAdminSession.email}`;
+} else if (existingAdminSession) {
+  clearAdminSession();
+}
