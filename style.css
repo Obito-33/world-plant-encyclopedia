@@ -61,6 +61,12 @@
   .connection-status,.empty-state{max-width:1320px;margin:0 auto 1.4rem;color:var(--muted);font-size:.83rem}
   .empty-state{text-align:center;padding:3rem}
   .global-section{border-top:1px solid var(--line)}
+  .admin-login{max-width:560px;margin:0 auto;display:grid;gap:.75rem;padding:clamp(1.2rem,4vw,2rem);border:1px solid var(--line);border-radius:20px;background:white;box-shadow:var(--shadow-soft)}
+  .admin-login label{color:var(--forest);font-size:.78rem;font-weight:700}
+  .admin-login input{width:100%;min-width:0;padding:.9rem 1rem;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+  .admin-login button{margin-top:.5rem;padding:1rem;border:0;border-radius:999px;background:var(--forest);color:white;font-size:.82rem;font-weight:700}
+  .admin-login button:disabled{opacity:.65;cursor:wait}
+  .admin-login .connection-status{margin:.35rem 0 0}
   .global-search{max-width:720px;margin:0 auto 1.2rem;padding:.45rem;display:flex;gap:.7rem;border:1px solid var(--line);border-radius:999px;background:white;box-shadow:var(--shadow-soft)}
   .global-search input{flex:1;min-width:0;border:0;outline:0;padding:.7rem 1rem;background:transparent;font-size:.85rem}
   .global-search button{border:0;border-radius:999px;background:var(--forest);color:white;padding:.85rem 1.25rem;font-size:.75rem;font-weight:700;white-space:nowrap}
