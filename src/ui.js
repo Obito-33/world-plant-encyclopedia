@@ -66,6 +66,7 @@ export function renderPlantGrid(plants, onSelect) {
   const fragment = document.createDocumentFragment();
   plants.forEach(plant => fragment.append(createPlantCard(plant, onSelect)));
   grid.replaceChildren(fragment);
+  grid.setAttribute("aria-busy", "false");
   $("#emptyMessage").hidden = plants.length > 0;
 }
 
