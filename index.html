@@ -83,6 +83,23 @@
       <p class="empty-state" id="emptyMessage" hidden>No plants found. Try another search or category.</p>
     </section>
 
+    <section class="section global-section" id="global-explorer" aria-labelledby="global-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">WORLDWIDE TAXONOMIC DATA</p><h2 id="global-title">The global species index<span class="heading-period">.</span></h2></div>
+        <p class="section-heading__aside">Search accepted plant species from the GBIF taxonomic backbone.</p>
+      </div>
+      <form class="global-search" id="globalSearchForm" role="search">
+        <label class="visually-hidden" for="globalSearchInput">Search global plant species</label>
+        <input id="globalSearchInput" type="search" placeholder="Try mango, orchid, oak, or a scientific name…" required minlength="2" autocomplete="off">
+        <button type="submit">Search worldwide <span aria-hidden="true">↗</span></button>
+      </form>
+      <p class="connection-status" id="globalStatus" role="status" aria-live="polite">Search a plant name to explore the global species index.</p>
+      <div class="plant-grid" id="globalPlantGrid" aria-live="polite"></div>
+      <p class="empty-state" id="globalEmpty" hidden>No matching accepted plant species found. Try another name.</p>
+      <div class="global-more"><button class="text-button" id="loadMoreGlobal" type="button" hidden>Load more species ↓</button></div>
+      <p class="data-attribution">Taxonomic names and classification provided by <a href="https://www.gbif.org/" target="_blank" rel="noopener noreferrer">GBIF</a>. Records open at their original source.</p>
+    </section>
+
     <section class="mission" id="about" aria-labelledby="mission-title">
       <p class="eyebrow">OUR PURPOSE</p>
       <h2 id="mission-title">Every plant has a story.<br><em>Every story matters.</em></h2>
@@ -111,6 +128,7 @@
         <section class="detail-section"><h3>About this plant</h3><p id="detailAbout"></p></section>
         <section class="detail-section"><h3>Medicinal uses</h3><p id="detailUses"></p></section>
         <section class="detail-section"><h3>Translations</h3><p id="detailTranslations"></p></section>
+        <section class="detail-section" id="detailSource" hidden></section>
       </div>
     </section>
   </div>
