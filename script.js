@@ -99,13 +99,69 @@ function queueAutomaticImage(plant, img, card) {
   }).catch(error => console.warn("Plant image queue error:", error));
 }
 
+
+function openPlantDetails(plant, card) {
+  const modal = document.getElementById("plantModal");
+  const lang = document.getElementById("language")?.value || "en";
+  const translation = plant.translations?.[lang] || {};
+  const image = card.querySelector("img");
+  document.getElementById("detailImage").src = image?.src || plant.image_url || FALLBACK_IMAGE;
+  document.getElementById("detailImage").alt = plant.name || "Plant";
+  document.getElementById("detailCategory").textContent = plant.category || "Plant";
+  document.getElementById("detailName").textContent = translation.name || plant.name || "Unnamed plant";
+  document.getElementById("detailScientific").textContent = plant.scientific_name || "";
+  document.getElementById("detailDescription").textContent = translation.description || plant.description || "Information will be added soon.";
+  document.getElementById("detailAbout").textContent = translation.about || plant.description || "Information will be added soon.";
+  document.getElementById("detailUses").textContent = translation.medicinal_uses || plant.medicinal_uses || "Not available yet.";
+  const facts = [
+    ["Family", plant.family], ["Origin / Country", plant.country],
+    ["Habitat", plant.habitat], ["Lifespan", plant.lifespan]
+  ];
+  const factsBox = document.getElementById("detailFacts");
+  factsBox.replaceChildren();
+  facts.forEach(([label, value]) => {
+    if (!value) return;
+    const item = document.createElement("div");
+    item.className = "detail-fact";
+    const name = document.createElement("span");
+    name.textContent = label;
+    const text = document.createElement("strong");
+    text.textContent = value;
+    item.append(name, text);
+    factsBox.appendChild(item);
+  });
+  const translatedText = lang === "ta" && translation.name
+    ? "தமிழ் மொழிபெயர்ப்பு கிடைக்கிறது."
+    : Object.keys(plant.translations || {}).length
+      ? "Other language translations are available in the database."
+      : "More translations will be added soon.";
+  document.getElementById("detailTranslations").textContent = translatedText;
+  modal.classList.add("open");
+  modal.setAttribute("aria-hidden", "false");
+  document.body.classList.add("modal-open");
+  document.getElementById("detailClose").focus();
+}
+
+function closePlantDetails() {
+  const modal = document.getElementById("plantModal");
+  modal.classList.remove("open");
+  modal.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("modal-open");
+}
+
+document.getElementById("detailClose").addEventListener("click", closePlantDetails);
+document.querySelector("[data-close-modal]").addEventListener("click", closePlantDetails);
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closePlantDetails();
+});
+
 function displayPlants(list) {
   grid.innerHTML = "";
   emptyMessage.hidden = list.length !== 0;
 
   list.forEach(plant => {
     const card = document.createElement("article");
-    card.className = "plant-card";
+    card.className = "plant-card";\n    card.tabIndex = 0;\n    card.setAttribute("role", "button");\n    card.setAttribute("aria-label", `View details for ${plant.name}`);\n    card.addEventListener("click", () => openPlantDetails(plant, card));\n    card.addEventListener("keydown", event => {\n      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openPlantDetails(plant, card); }\n    });
     card.dataset.plantId = plant.id || plant.name;
 
     const img = document.createElement("img");
