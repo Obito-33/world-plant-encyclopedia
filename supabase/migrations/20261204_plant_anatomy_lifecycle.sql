@@ -1,6 +1,6 @@
 -- WORLD PLANT ENCYCLOPEDIA
--- Plant anatomy and life-cycle profiles for the five starter plants.
--- Run in Supabase SQL Editor after reviewing.
+-- Scalable anatomy and life-cycle profiles for every current and future plant.
+-- Existing verified starter profiles are preserved; other plants receive empty review-needed profiles.
 
 begin;
 
@@ -132,11 +132,37 @@ on conflict (plant_id) do update set
   source_id = excluded.source_id,
   updated_at = now();
 
+-- Ensure every existing plant has a profile row, even when verified content
+-- has not yet been researched. Empty profiles are never presented as facts.
+insert into public.plant_anatomy (plant_id, reviewed)
+select p.id, false
+from public.plants p
+on conflict (plant_id) do nothing;
+
+-- Automatically create an empty profile whenever an administrator adds a plant.
+create or replace function public.create_plant_anatomy_profile()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $
+begin
+  insert into public.plant_anatomy (plant_id, reviewed)
+  values (new.id, false)
+  on conflict (plant_id) do nothing;
+  return new;
+end;
+$;
+
+drop trigger if exists plants_create_anatomy_profile on public.plants;
+create trigger plants_create_anatomy_profile
+after insert on public.plants
+for each row execute function public.create_plant_anatomy_profile();
+
 commit;
 
--- Verify the five profiles
+-- Verify profile coverage for every current plant
 select p.name, a.growth_form, jsonb_array_length(a.life_cycle) as life_cycle_stages
 from public.plants p
 join public.plant_anatomy a on a.plant_id = p.id
-where lower(trim(p.name)) in ('aloe vera','lotus','neem','rose','tulsi')
 order by p.name;
