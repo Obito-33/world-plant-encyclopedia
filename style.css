@@ -199,3 +199,17 @@
 .knowledge-entry p{margin:.25rem 0;color:var(--muted);font-size:.82rem;line-height:1.8;overflow-wrap:anywhere}
 .knowledge-entry p:first-child{color:var(--forest);font-weight:700}
 .knowledge-entry small,.knowledge-status{color:var(--muted);font-size:.75rem}
+
+
+/* Botanical life-cycle timeline */
+.life-cycle-title{margin:1.5rem 0 .9rem;color:var(--forest);font:700 1.25rem var(--serif)}
+.life-cycle-timeline{list-style:none;padding:0 0 0 .4rem;margin:0;display:grid;gap:0}
+.life-cycle-stage{position:relative;display:grid;grid-template-columns:42px minmax(0,1fr);gap:1rem;padding:0 0 1.35rem}
+.life-cycle-stage:not(:last-child)::before{content:"";position:absolute;left:19px;top:39px;bottom:-1px;width:2px;background:linear-gradient(var(--sage),#e7eee1)}
+.life-cycle-stage__marker{position:relative;z-index:1;width:40px;height:40px;display:grid;place-items:center;border:1px solid #c9d8c1;border-radius:50%;background:#edf3e9;color:var(--forest);font-size:.72rem;font-weight:800}
+.life-cycle-stage__body{min-width:0;padding:.95rem 1rem;border:1px solid var(--line);border-radius:13px;background:#fff;box-shadow:0 8px 22px #173b2408}
+.life-cycle-stage__body h5{margin:0 0 .35rem;color:var(--forest);font:700 1rem var(--serif)}
+.life-cycle-stage__body p{margin:0;color:var(--muted);font-size:.82rem;line-height:1.8}
+.life-cycle-stage__body small{display:inline-flex;margin-top:.6rem;padding:.28rem .6rem;border-radius:999px;background:#f0f4ec;color:#526e4e;font-size:.68rem;font-weight:700}
+.life-cycle-stage__image{width:100%;max-height:190px;object-fit:cover;margin-top:.8rem;border-radius:10px;background:var(--cream)}
+.life-cycle-stage__body a{display:inline-block;margin-top:.6rem;color:var(--moss);font-size:.7rem;font-weight:700}
