@@ -603,20 +603,20 @@ function renderPlantKnowledge(data) {
   }
 
   const sections = [
-    ["பயன்பாடுகள்", data.plant_uses || [], item => [
+    ["Uses & purposes", data.plant_uses || [], item => [
       item.use_category, item.plant_part && `Part: ${item.plant_part}`,
       item.use_description, item.condition_or_purpose && `Purpose: ${item.condition_or_purpose}`,
       `Evidence: ${(item.evidence_level || "not specified").replaceAll("_", " ")}`,
       item.safety_notes && `Safety: ${item.safety_notes}`
     ].filter(Boolean)],
-    ["தயாரிப்பு மற்றும் சமையல்", data.plant_preparations || [], item => [
+    ["Preparation & cooking", data.plant_preparations || [], item => [
       item.title, item.preparation_type,
       ...(Array.isArray(item.plant_parts) ? item.plant_parts : []),
       ...(Array.isArray(item.ingredients) ? item.ingredients.map(value => typeof value === "string" ? value : JSON.stringify(value)) : []),
       ...(Array.isArray(item.instructions) ? item.instructions.map((value, index) => `${index + 1}. ${typeof value === "string" ? value : JSON.stringify(value)}`) : []),
       item.serving_or_usage_notes, item.safety_warnings && `Warning: ${item.safety_warnings}`
     ].filter(Boolean)],
-    ["சாகுபடி மற்றும் வளர்ப்பு", data.plant_cultivation || [], item => [
+    ["Cultivation & growing", data.plant_cultivation || [], item => [
       item.propagation_methods?.length && `Propagation: ${item.propagation_methods.join(", ")}`,
       item.sowing_season && `Sowing season: ${item.sowing_season}`,
       item.sowing_depth && `Sowing depth: ${item.sowing_depth}`,
@@ -632,7 +632,7 @@ function renderPlantKnowledge(data) {
       item.fertilizer_notes, ...(Array.isArray(item.growing_steps) ? item.growing_steps.map((step, index) => `${index + 1}. ${typeof step === "string" ? step : JSON.stringify(step)}`) : []),
       item.harvest_notes && `Harvest: ${item.harvest_notes}`
     ].filter(Boolean)],
-    ["ஆதாரங்கள் மற்றும் மேற்கோள்கள்", data.plant_sources || [], item => [
+    ["Sources & references", data.plant_sources || [], item => [
       item.title, item.authors, item.publisher, item.publication_year,
       item.license, item.page_start && `Pages: ${item.page_start}${item.page_end ? `–${item.page_end}` : ""}`,
       item.citation_note
@@ -642,7 +642,7 @@ function renderPlantKnowledge(data) {
     const section = document.createElement("section");
     section.className = "detail-section knowledge-section";
     const title = document.createElement("h3");
-    title.textContent = heading;
+    title.textContent = language === "ta" ? ({ "Uses & purposes": "பயன்பாடுகள்", "Preparation & cooking": "தயாரிப்பு மற்றும் சமையல்", "Cultivation & growing": "சாகுபடி மற்றும் வளர்ப்பு", "Sources & references": "ஆதாரங்கள் மற்றும் மேற்கோள்கள்" })[heading] || heading : heading;
     section.append(title);
     if (!records.length) {
       const empty = document.createElement("p");
