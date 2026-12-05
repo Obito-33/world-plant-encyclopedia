@@ -466,12 +466,16 @@ function renderPlantKnowledge(data) {
     }
   };
   const anatomyRecords = data.plant_anatomy || [];
-  const anatomy = anatomyRecords.find(item => !item.language_code || item.language_code === language) || anatomyRecords[0] || null;
+  const matchingAnatomy = anatomyRecords.filter(item => !item.language_code || item.language_code === language);
+  const fallbackLanguage = language === "ta" ? "en" : "ta";
+  const anatomyFallback = anatomyRecords.filter(item => item.language_code === fallbackLanguage);
+  const anatomy = matchingAnatomy[0] || anatomyFallback[0] || anatomyRecords[0] || null;
+  const anatomyNeedsLanguageNote = !matchingAnatomy.length && Boolean(anatomy);
   {
     const section = document.createElement("section");
     section.className = "detail-section knowledge-section anatomy-section";
     const heading = document.createElement("h3");
-    heading.textContent = "Plant Anatomy & Life Cycle";
+    heading.textContent = language === "ta" ? "தாவர உடற்கூறு மற்றும் வாழ்க்கைச் சுழற்சி" : "Plant Anatomy & Life Cycle";
     section.append(heading);
 
     const anatomyFields = [
@@ -497,6 +501,14 @@ function renderPlantKnowledge(data) {
       grid.append(item);
     });
     section.append(grid);
+    if (anatomyNeedsLanguageNote) {
+      const languageNote = document.createElement("p");
+      languageNote.className = "knowledge-status";
+      languageNote.textContent = language === "ta"
+        ? "இந்தப் பகுதியின் தமிழ் பதிவு இல்லை; ஆங்கில மூலப் பதிவு காட்டப்படுகிறது."
+        : "No English translation is available for this section; the Tamil source record is shown.";
+      section.append(languageNote);
+    }
 
     if (!grid.children.length) {
       const pending = document.createElement("p");
@@ -505,8 +517,10 @@ function renderPlantKnowledge(data) {
       section.append(pending);
     }
 
-    const stages = (data.plant_life_cycle_stages || [])
-      .filter(stage => !stage.language_code || stage.language_code === language)
+    const allStages = data.plant_life_cycle_stages || [];
+    const matchingStages = allStages.filter(stage => !stage.language_code || stage.language_code === language);
+    const stageFallbacks = allStages.filter(stage => stage.language_code === fallbackLanguage);
+    const stages = (matchingStages.length ? matchingStages : stageFallbacks.length ? stageFallbacks : [])
       .sort((a, b) => a.stage_order - b.stage_order);
     if (stages.length) {
       const cycleTitle = document.createElement("h4");
@@ -562,6 +576,14 @@ function renderPlantKnowledge(data) {
         item.append(marker, body);
         timeline.append(item);
       });
+      if (!matchingStages.length) {
+        const languageNote = document.createElement("p");
+        languageNote.className = "knowledge-status";
+        languageNote.textContent = language === "ta"
+          ? "தமிழ் வாழ்க்கைச் சுழற்சி மொழிபெயர்ப்பு இல்லை; ஆங்கில மூலப் பதிவுகள் காட்டப்படுகின்றன."
+          : "No English life-cycle translation is available; the Tamil source records are shown.";
+        section.append(languageNote);
+      }
       section.append(cycleTitle, timeline);
     } else if (Array.isArray(anatomy?.life_cycle) && anatomy.life_cycle.length) {
       const cycleTitle = document.createElement("h4");
@@ -581,20 +603,20 @@ function renderPlantKnowledge(data) {
   }
 
   const sections = [
-    ["Uses & purposes", data.plant_uses || [], item => [
+    ["பயன்பாடுகள்", data.plant_uses || [], item => [
       item.use_category, item.plant_part && `Part: ${item.plant_part}`,
       item.use_description, item.condition_or_purpose && `Purpose: ${item.condition_or_purpose}`,
       `Evidence: ${(item.evidence_level || "not specified").replaceAll("_", " ")}`,
       item.safety_notes && `Safety: ${item.safety_notes}`
     ].filter(Boolean)],
-    ["Preparation & cooking", data.plant_preparations || [], item => [
+    ["தயாரிப்பு மற்றும் சமையல்", data.plant_preparations || [], item => [
       item.title, item.preparation_type,
       ...(Array.isArray(item.plant_parts) ? item.plant_parts : []),
       ...(Array.isArray(item.ingredients) ? item.ingredients.map(value => typeof value === "string" ? value : JSON.stringify(value)) : []),
       ...(Array.isArray(item.instructions) ? item.instructions.map((value, index) => `${index + 1}. ${typeof value === "string" ? value : JSON.stringify(value)}`) : []),
       item.serving_or_usage_notes, item.safety_warnings && `Warning: ${item.safety_warnings}`
     ].filter(Boolean)],
-    ["Cultivation & growing", data.plant_cultivation || [], item => [
+    ["சாகுபடி மற்றும் வளர்ப்பு", data.plant_cultivation || [], item => [
       item.propagation_methods?.length && `Propagation: ${item.propagation_methods.join(", ")}`,
       item.sowing_season && `Sowing season: ${item.sowing_season}`,
       item.sowing_depth && `Sowing depth: ${item.sowing_depth}`,
@@ -610,7 +632,7 @@ function renderPlantKnowledge(data) {
       item.fertilizer_notes, ...(Array.isArray(item.growing_steps) ? item.growing_steps.map((step, index) => `${index + 1}. ${typeof step === "string" ? step : JSON.stringify(step)}`) : []),
       item.harvest_notes && `Harvest: ${item.harvest_notes}`
     ].filter(Boolean)],
-    ["Sources & references", data.plant_sources || [], item => [
+    ["ஆதாரங்கள் மற்றும் மேற்கோள்கள்", data.plant_sources || [], item => [
       item.title, item.authors, item.publisher, item.publication_year,
       item.license, item.page_start && `Pages: ${item.page_start}${item.page_end ? `–${item.page_end}` : ""}`,
       item.citation_note
@@ -627,8 +649,25 @@ function renderPlantKnowledge(data) {
       empty.textContent = ({ "Uses & purposes": "General plant-use categories include food, fodder, materials, fibre, timber, ornamental horticulture, habitat support, soil protection and other ecosystem services. These are categories only, not confirmed uses of this particular species.", "Preparation & cooking": "Food use must be confirmed for the exact species and plant part. Some plants are poisonous or require specialised processing. Do not eat or prepare this plant based on a common name or general botanical information; no species-specific edible use is verified here.", "Cultivation & growing": "Cultivation is determined by species-specific needs: propagation method, sowing season, soil texture and pH, drainage, sunlight, water, temperature, climate, spacing, nutrition and harvest stage. These requirements vary greatly, so genus-level or general advice should not be treated as this species’ growing instructions.", "Sources & references": "The linked GBIF taxonomic record provides a starting point for accepted name, classification, synonyms, occurrence data and any references attached to the taxon. Anatomy, cultivation, uses, preparation and safety statements should each be supported by sources that directly discuss this species and topic." })[heading] || "Research pending: no verified entry is currently available for this section.";
       section.append(empty);
     } else {
-      records.filter(item => !item.language_code || item.language_code === language || language === "en")
-        .forEach(record => {
+      const matchingRecords = records.filter(item => !item.language_code || item.language_code === language);
+      const fallbackRecords = matchingRecords.length ? [] : records.filter(item => item.language_code === fallbackLanguage);
+      const visibleRecords = matchingRecords.length ? matchingRecords : fallbackRecords;
+      if (!matchingRecords.length && fallbackRecords.length) {
+        const languageNote = document.createElement("p");
+        languageNote.className = "knowledge-status";
+        languageNote.textContent = language === "ta"
+          ? "தமிழ் மொழிபெயர்ப்பு இல்லை; ஆங்கில மூலத் தகவல் காட்டப்படுகிறது."
+          : "No English translation is available; the Tamil source record is shown.";
+        section.append(languageNote);
+      } else if (!visibleRecords.length) {
+        const languageNote = document.createElement("p");
+        languageNote.className = "knowledge-status";
+        languageNote.textContent = language === "ta"
+          ? "இந்தப் பகுதியின் தமிழ் பதிவு இன்னும் இல்லை."
+          : "No English-language entry is available for this section yet.";
+        section.append(languageNote);
+      }
+      visibleRecords.forEach(record => {
           const article = document.createElement("article");
           article.className = "knowledge-entry";
           describe(record).forEach(line => {
