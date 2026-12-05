@@ -2,7 +2,7 @@
 
 ## Stage 0 — Restore and verify production startup
 
-**Status:** Source parser bug fixed on `main`; live Pages still served the old failing asset during recheck, so runtime verification is blocked by deployment pickup.
+**Status:** Startup fix verified on the live site; Supabase loaded five published plants, Mango and Tamil Chickpea searches returned results, and global/curated profiles loaded. Latest source/review display update is awaiting live verification.
 
 - Confirm the GitHub Pages deployment includes the fixed `src/ui.js`.
 - Confirm `initialise()` runs, the Supabase query succeeds, and published cards render.
