@@ -21,6 +21,7 @@ const state = {
   globalTotal: 0,
   globalResults: [],
   globalLoading: false,
+  globalRequestId: 0,
   globalError: ""
 };
 
@@ -169,7 +170,8 @@ function renderPlantGridInto(fragment, plants, onSelect) {
 
 async function loadGlobalSpecies({ append = false } = {}) {
   const term = $("#globalSearchInput").value.trim();
-  if (!term || state.globalLoading) return;
+  if (!term || (append && state.globalLoading)) return;
+  const requestId = append ? state.globalRequestId : ++state.globalRequestId;
   state.globalQuery = term;
   state.globalError = "";
   state.globalLoading = true;
@@ -182,6 +184,7 @@ async function loadGlobalSpecies({ append = false } = {}) {
   $("#loadMoreGlobal").disabled = true;
   try {
     const page = await searchGlobalPlantSpecies(term, state.globalOffset, 24);
+    if (requestId !== state.globalRequestId) return;
     state.globalResults = [...new Map(
       (append ? [...state.globalResults, ...page.results] : page.results)
         .map(plant => [plant.id || plant.gbifKey || plant.scientific_name, plant])
@@ -190,12 +193,15 @@ async function loadGlobalSpecies({ append = false } = {}) {
     state.globalTotal = page.count;
     state.globalError = "";
   } catch (error) {
+    if (requestId !== state.globalRequestId) return;
     console.error("Global plant search failed:", error);
     state.globalError = error.message || "Unable to search global species right now.";
   } finally {
-    state.globalLoading = false;
-    $("#loadMoreGlobal").disabled = false;
-    renderGlobalResults();
+    if (requestId === state.globalRequestId) {
+      state.globalLoading = false;
+      $("#loadMoreGlobal").disabled = false;
+      renderGlobalResults();
+    }
   }
 }
 
@@ -266,6 +272,9 @@ document.addEventListener("keydown", event => {
 $("#globalSearchForm").addEventListener("submit", event => {
   event.preventDefault();
   loadGlobalSpecies();
+});
+$("#language").addEventListener("change", event => {
+  document.documentElement.lang = event.currentTarget.value;
 });
 $("#loadMoreGlobal").addEventListener("click", () => loadGlobalSpecies({ append: true }));
 
