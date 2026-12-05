@@ -35,7 +35,12 @@ const PLANT_NAMES = [
   { scientific: "Nelumbo nucifera", en: "Sacred lotus", ta: "தாமரை", aliases: ["lotus", "தாமரை"] }
 ];
 
-const normalize = value => String(value || "").normalize("NFC").trim().toLocaleLowerCase();
+const normalize = value => String(value || "")
+  .normalize("NFC")
+  .replace(/\\p{Cf}/gu, "")
+  .replace(/\\s+/gu, " ")
+  .trim()
+  .toLocaleLowerCase();
 
 export function resolvePlantSearch(term) {
   const value = normalize(term);
@@ -47,7 +52,7 @@ export function resolvePlantSearch(term) {
   );
   return match
     ? { query: match.scientific, en: match.en, ta: match.ta, scientific: match.scientific }
-    : { query: String(term || "").trim(), en: "", ta: "", scientific: "" };
+    : { query: normalize(term), en: "", ta: "", scientific: "" };
 }
 
 export function getBilingualPlantNames(scientificName) {
