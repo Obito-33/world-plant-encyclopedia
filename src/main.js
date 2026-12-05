@@ -220,9 +220,18 @@ $("#searchInput").addEventListener("input", event => {
 
 $("#searchForm").addEventListener("submit", event => {
   event.preventDefault();
-  state.searchTerm = $("#searchInput").value;
+  const term = $("#searchInput").value.trim();
+  state.searchTerm = term;
   render();
-  $("#explore").scrollIntoView({ behavior: "smooth", block: "start" });
+
+  if (term) {
+    // The hero search now searches the worldwide index as well as the local collection.
+    $("#globalSearchInput").value = term;
+    $("#global-explorer").scrollIntoView({ behavior: "smooth", block: "start" });
+    loadGlobalSpecies();
+  } else {
+    $("#explore").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 });
 
 document.querySelectorAll(".category").forEach(button => {
