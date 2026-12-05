@@ -128,12 +128,12 @@ export function openPlantDialog(plant, imageElement) {
       if (requestId !== detailRequestId || !modal.classList.contains("open")) return;
       if (!fallback) throw new Error("No Commons image found");
       detailImage.src = fallback.url;
-      detailImage.alt = `${fallback.title || plant.name || "Plant"} — scientific-name-matched image; identification not independently verified`;
+      detailImage.alt = `${fallback.title || plant.name || "Plant"} — ${fallback.matchType === "genus-matched" ? "genus-matched image; species not specified" : "scientific-name-matched image; identification not independently verified"}`;
       const link = document.createElement("a");
       link.href = fallback.sourceUrl;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
-      link.textContent = `Scientific-name-matched image · ${fallback.creator} · ${fallback.license}`;
+      link.textContent = `${fallback.matchType === "genus-matched" ? "Genus-matched image; species not specified" : "Scientific-name-matched image; identification not independently verified"} · ${fallback.creator} · ${fallback.license}`;
       imageCredit.replaceChildren(link);
       imageCredit.hidden = false;
     } catch (error) {
@@ -156,7 +156,7 @@ export function openPlantDialog(plant, imageElement) {
   } else if (imageState === "source-linked") {
     detailImage.alt = imageElement?.dataset.imageMatchType === "taxon-linked"
       ? `${plant.name || "Plant"} — GBIF taxon-linked image`
-      : `${plant.name || "Plant"} — scientific-name-matched image; identification not independently verified`;
+      : `${plant.name || "Plant"} — ${imageElement?.dataset.imageMatchType === "genus-matched" ? "genus-matched image; species not specified" : "scientific-name-matched image; identification not independently verified"}`;
     const source = imageElement?.closest(".plant-card")?.querySelector(".image-credit a");
     if (source) {
       const link = document.createElement("a");
