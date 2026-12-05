@@ -11,21 +11,13 @@ async function fetchWithTimeout(url, options = {}) {
   }
 }
 
-function normalizeImageText(value) {
-  return String(value || "").normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-}
-
-function isTaxonImageMedia(item, scientificName, commonNames = []) {
-  const title = normalizeImageText(item.title);
-  const nonPhotoTerms = new Set(["spectrum", "spectra", "chart", "graph", "plot", "table", "map"]);
-  if (!title || title.split(" ").some(word => nonPhotoTerms.has(word))) return false;
-  const titleWords = new Set(title.split(" "));
-  const scientificWords = normalizeImageText(scientificName).split(" ").filter(Boolean);
-  if (scientificWords.length >= 2 && scientificWords.every(word => titleWords.has(word))) return true;
-  return commonNames.some(name => {
-    const normalized = normalizeImageText(name);
-    return normalized.length >= 5 && title.includes(normalized);
-  });
+function isUsableTaxonImage(item) {
+  // GBIF's /species/{key}/media endpoint already links media to this taxon.
+  // Keep directly linked photos even when their title omits the scientific name,
+  // but reject clearly non-photographic research graphics.
+  const title = String(item.title || "").toLowerCase();
+  const nonPhotoTerms = ["spectrum", "spectra", "chart", "graph", "plot", "table", "distribution map"];
+  return !nonPhotoTerms.some(term => title.includes(term));
 }
 
 export async function fetchPublishedPlants() {
@@ -212,7 +204,7 @@ export async function fetchGlobalPlantMedia(key, scientificName, commonNames = [
   const payload = await response.json();
   return (payload.results || [])
     .filter(item => item.type === "StillImage" && item.identifier && /^https?:\/\//i.test(item.identifier))
-    .filter(item => isTaxonImageMedia(item, scientificName, commonNames))
+    .filter(item => isUsableTaxonImage(item))
     .slice(0, 8)
     .map(item => ({
       url: item.identifier,
@@ -305,7 +297,7 @@ export async function fetchGlobalPlantDetails(key) {
       })),
     media: media
       .filter(item => item.type === "StillImage" && item.identifier && /^https?:\/\//i.test(item.identifier))
-      .filter(item => isTaxonImageMedia(item, taxon.canonicalName || taxon.scientificName, [...englishNames, ...tamilNames]))
+      .filter(item => isUsableTaxonImage(item))
       .slice(0, 8)
       .map(item => ({
         url: item.identifier,
