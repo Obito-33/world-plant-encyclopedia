@@ -298,7 +298,6 @@ export function openPlantDialog(plant, imageElement) {
         ["Habitat & ecology", [...(details.habitats || []), ...profiles.map(item => item.description).filter(Boolean)].join("\\n\\n")],
         ["Geographic distribution", (details.recordedPlaces || []).join(", ")],
         ["Conservation status", details.threatStatus ? "GBIF-linked IUCN category: " + details.threatStatus + ". See the taxonomic record and assessment source for scope and date." : ""],
-        ["Identification & diagnostic features", details.description || ""],
         ["Images & identification references", (details.media || []).length ? (details.media.length + " species-linked image record(s) are available above with credits where supplied.") : ""],
         ["Scientific synonyms & names", (details.synonyms || []).map(item => item.name).join("; ")]
       ];
@@ -314,6 +313,19 @@ export function openPlantDialog(plant, imageElement) {
           note.classList.add("externally-sourced");
         }
       });
+
+      // GBIF life-form terms belong under anatomy/growth form, not identification.
+      const lifeForms = [...new Set(profiles.map(item =>
+        [item.lifeForm, item.lifeFormDescription].filter(Boolean).join(": ")
+      ).filter(Boolean))];
+      const anatomySection = [...curated.querySelectorAll("section")].find(node =>
+        node.querySelector("h3")?.textContent.trim().toLowerCase() === "plant anatomy & life cycle"
+      );
+      if (anatomySection && lifeForms.length) {
+        const note = anatomySection.querySelector(".knowledge-status");
+        if (note) note.textContent = "Recorded growth form: " + lifeForms.join("; ") +
+          ". Detailed organ anatomy and life-cycle stages still require species-specific sources.";
+      }
       if (curated && details.references?.length) {
         const sourceSection = [...curated.querySelectorAll("section")].find(node =>
           node.querySelector("h3")?.textContent.trim().toLowerCase() === "sources & references"
