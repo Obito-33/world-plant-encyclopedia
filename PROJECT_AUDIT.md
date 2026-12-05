@@ -22,7 +22,7 @@ Starting revision: `02b5388854e3e0113968d203009860d30f3bf1a1`
 - The live site served its page structure, but JavaScript startup failed at `src/ui.js`; the collection stayed at “Connecting to the botanical collection…”.
 - The error was an unmatched closing parenthesis in the empty knowledge-section text assignment. It is fixed on `main` in commit `9e127db`.
 - After the fix, all eight JavaScript modules in `src/` parsed successfully as ES modules using Node's `vm.SourceTextModule`.
-- Runtime data loading, search, enrichment, profile dialogs, and console health still require a fresh browser check after GitHub Pages publishes the fix.
+- As of 10:50 UTC, the live Pages site still reported the old syntax error and remained on its loading message after the main-branch source fix. This indicates the live asset is stale or the Pages deployment has not picked up the new revision; the deployment configuration/status was not available through the connected repository reader. Runtime data loading, search, enrichment, profile dialogs, and console health remain blocked until the live asset updates.
 
 ## B. Partially completed
 
@@ -53,4 +53,4 @@ Starting revision: `02b5388854e3e0113968d203009860d30f3bf1a1`
 
 ## E. Highest-priority next action
 
-Verify the live site after the Pages deployment for the UI fix, then inspect the actual Supabase schema and migration history before changing database migrations. The database inspection is necessary to avoid duplicating or weakening existing tables and RLS policies.
+First resolve why GitHub Pages still serves the pre-fix UI bundle, then verify runtime loading. After that inspect the actual Supabase schema and migration history before changing database migrations. The database inspection is necessary to avoid duplicating or weakening existing tables and RLS policies.
