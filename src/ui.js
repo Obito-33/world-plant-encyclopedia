@@ -377,6 +377,38 @@ function renderPlantKnowledge(data) {
   if (!container) return;
   container.replaceChildren();
   const language = $("#language").value;
+  const sourceById = new Map((data.plant_sources || []).map(source => [source.id, source]));
+  const appendRecordMeta = (parent, record) => {
+    if (typeof record.reviewed === "boolean") {
+      const review = document.createElement("small");
+      review.className = "knowledge-review " + (record.reviewed ? "knowledge-review--reviewed" : "knowledge-review--pending");
+      review.textContent = language === "ta"
+        ? (record.reviewed ? "மதிப்பாய்வு நிலை: மதிப்பாய்வு செய்யப்பட்டது" : "மதிப்பாய்வு நிலை: ஆய்வு நிலுவையில் உள்ளது")
+        : (record.reviewed ? "Review status: reviewed" : "Review status: research pending · not reviewed");
+      parent.append(review);
+    }
+    if (!record.source_id) return;
+    const source = sourceById.get(record.source_id);
+    const sourceNote = document.createElement("small");
+    sourceNote.className = "knowledge-source-note";
+    if (!source) {
+      sourceNote.textContent = language === "ta"
+        ? "ஆதாரக் குறிப்பின் விவரங்கள் கிடைக்கவில்லை."
+        : "Source reference is linked, but its citation details are unavailable.";
+      parent.append(sourceNote);
+      return;
+    }
+    sourceNote.textContent = (language === "ta" ? "ஆதாரம்: " : "Source: ") + (source.title || "Referenced source");
+    parent.append(sourceNote);
+    if (/^https?:\\/\\//i.test(source.source_url || "")) {
+      const link = document.createElement("a");
+      link.href = source.source_url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = language === "ta" ? "ஆதாரத்தைத் திற ↗" : "Open source ↗";
+      parent.append(link);
+    }
+  };
   const anatomyRecords = data.plant_anatomy || [];
   const anatomy = anatomyRecords.find(item => !item.language_code || item.language_code === language) || anatomyRecords[0] || null;
   {
@@ -470,6 +502,7 @@ function renderPlantKnowledge(data) {
           source.textContent = "Image source ↗";
           body.append(source);
         }
+        appendRecordMeta(body, stage);
         item.append(marker, body);
         timeline.append(item);
       });
@@ -487,12 +520,7 @@ function renderPlantKnowledge(data) {
       });
       section.append(cycleTitle, list);
     }
-    if (anatomy?.source_id) {
-      const sourceNote = document.createElement("small");
-      sourceNote.className = "anatomy-source-note";
-      sourceNote.textContent = "Linked botanical reference";
-      section.append(sourceNote);
-    }
+    if (anatomy) appendRecordMeta(section, anatomy);
     container.append(section);
   }
 
@@ -552,11 +580,7 @@ function renderPlantKnowledge(data) {
             paragraph.textContent = String(line);
             article.append(paragraph);
           });
-          if (record.source_id) {
-            const sourceNote = document.createElement("small");
-            sourceNote.textContent = "Linked source reference";
-            article.append(sourceNote);
-          }
+          appendRecordMeta(article, record);
           section.append(article);
         });
     }
