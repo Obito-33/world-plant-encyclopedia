@@ -23,7 +23,7 @@ Starting revision: `02b5388854e3e0113968d203009860d30f3bf1a1`
 - The error was an unmatched closing parenthesis in the empty knowledge-section text assignment. It is fixed on `main` in commit `9e127db`.
 - After the fix, all eight JavaScript modules in `src/` parsed successfully as ES modules using Node's `vm.SourceTextModule`.
 - The live Pages site later loaded successfully: Supabase reported five published plants; Mango and Tamil Chickpea searches returned GBIF results; global Mango and curated Aloe profiles opened and loaded enrichment. No console errors or warnings were observed during those checks.
-- A later live search for the scientific synonym `Mangifera amba` returned no results. The GBIF strict matcher identifies it as a synonym of accepted `Mangifera indica` through `acceptedUsageKey`; the previous code checked the wrong response fields. Fixed the resolver on `main` in commit `2c783e1`; the live site has not yet been observed serving that fix. Source/review labels, pagination, image-source coverage, and the synonym fix still need live verification.
+- A later live search for the scientific synonym `Mangifera amba` returned no results. The GBIF strict matcher identifies it as a synonym of accepted `Mangifera indica` through `acceptedUsageKey`; the previous code checked the wrong response fields. Fixed the response-field handling in `2c783e1` and the matcher escaping in `e68e210` on `main`; the live site has not yet been observed serving either fix. Source/review labels, pagination, image-source coverage, and the synonym fix still need live verification.
 
 ## B. Partially completed
 
@@ -51,8 +51,8 @@ Starting revision: `02b5388854e3e0113968d203009860d30f3bf1a1`
 3. **Migration dependency:** `20261204_plant_anatomy_lifecycle.sql` references `public.plant_sources`, while `20261204_plant_knowledge_library.sql` creates it. In filename order, anatomy comes first and a fresh migration run can fail.
 4. **Undeclared database prerequisites:** migrations assume `public.plants` and `public.is_plant_admin()` exist. No migration in this repository creates them.
 5. **Session expiry:** the admin access token is stored in `sessionStorage` with an expiry timestamp, but the client has no refresh-token flow. The UI clears expired sessions on page load.
-6. **Search coverage (partially fixed):** the local Tamil/common-name resolver is finite (34 mappings); arbitrary Tamil names and spelling variants are not guaranteed to resolve. Live `Mangifera amba` synonym search failed because the GBIF match response uses `status` and `acceptedUsageKey`; corrected on `main` in commit `2c783e1`, awaiting live deployment verification.
+6. **Search coverage (partially fixed):** the local Tamil/common-name resolver is finite (34 mappings); arbitrary Tamil names and spelling variants are not guaranteed to resolve. Live `Mangifera amba` synonym search failed because the GBIF match response uses `status` and `acceptedUsageKey`; corrected on `main` in commit `e68e210`, awaiting live deployment verification.
 
 ## E. Highest-priority next action
 
-After GitHub Pages serves commit `2c783e1`, verify the synonym resolver and source/review labels live, then test pagination and broader search behavior. Separately obtain a read-only Supabase schema and migration-history snapshot before changing migrations, to avoid duplicating or weakening existing tables and RLS policies.
+After GitHub Pages serves commit `e68e210`, verify the synonym resolver and source/review labels live, then test pagination and broader search behavior. Separately obtain a read-only Supabase schema and migration-history snapshot before changing migrations, to avoid duplicating or weakening existing tables and RLS policies.
