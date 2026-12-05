@@ -18,9 +18,10 @@ export function resolvePlantImage(plant, imageElement, creditElement) {
     try {
       const fallback = await searchCommonsImage(plant);
       if (fallback) {
-        imageCache.set(key, fallback);
+        const candidate = { ...fallback, matchType: "name-matched" };
+        imageCache.set(key, candidate);
         imageElement.addEventListener("error", () => applyUnavailableImage(plant, imageElement, creditElement), { once: true });
-        applyImage(fallback, imageElement, creditElement);
+        applyImage(candidate, imageElement, creditElement);
       } else {
         imageCache.set(key, null);
         applyUnavailableImage(plant, imageElement, creditElement);
@@ -64,14 +65,16 @@ export function resolvePlantImage(plant, imageElement, creditElement) {
               sourceUrl: media.source || plant.gbifUrl || ("https://www.gbif.org/species/" + plant.gbifKey),
               title: media.title,
               creator: media.creator || "GBIF media contributor",
-              license: media.license || "See image source"
+              license: media.license || "See image source",
+              matchType: "taxon-linked"
             };
           }
         } catch (error) {
           console.warn("GBIF species image lookup failed:", plant.scientific_name, error);
         }
       }
-      return searchCommonsImage(plant);
+      const commonsImage = await searchCommonsImage(plant);
+      return commonsImage ? { ...commonsImage, matchType: "name-matched" } : null;
     })()
       .then(result => {
         imageCache.set(key, result || null);
@@ -97,12 +100,13 @@ function applyUnavailableImage(plant, imageElement, creditElement) {
   imageElement.dataset.imageState = "unavailable";
   imageElement.src = CONFIG.fallbackImage;
   imageElement.alt = `No verified species image available for ${plant.name || plant.scientific_name || "this plant"}`;
-  creditElement.textContent = "No verified species-specific image is currently available.";
+  creditElement.textContent = "No usable image source was found for this taxon.";
   creditElement.hidden = false;
 }
 
 function applyImage(result, imageElement, creditElement) {
-  imageElement.dataset.imageState = "verified";
+  imageElement.dataset.imageState = "source-linked";
+  imageElement.dataset.imageMatchType = result.matchType || "name-matched";
   imageElement.dataset.imageSource = result.sourceUrl || "";
   imageElement.src = result.url;
   imageElement.alt = result.title
@@ -110,7 +114,10 @@ function applyImage(result, imageElement, creditElement) {
     : imageElement.alt;
   creditElement.replaceChildren();
 
-  const creditText = `Image: ${result.creator} · ${result.license}`;
+  const matchLabel = result.matchType === "taxon-linked"
+    ? "GBIF taxon-linked image"
+    : "Scientific-name-matched image; identification not independently verified";
+  const creditText = `${matchLabel} · ${result.creator} · ${result.license}`;
   if (/^https?:\/\//i.test(result.sourceUrl || "")) {
     const link = document.createElement("a");
     link.href = result.sourceUrl;
