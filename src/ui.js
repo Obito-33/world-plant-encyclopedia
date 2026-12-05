@@ -83,8 +83,35 @@ export function openPlantDialog(plant, imageElement) {
   const modal = $("#plantModal");
   const requestId = ++detailRequestId;
   const translation = plant.translations?.[$("#language").value] || {};
-  $("#detailImage").src = imageElement?.src || plant.image_url || CONFIG.fallbackImage;
-  $("#detailImage").alt = plant.name || "Plant";
+  const detailImage = $("#detailImage");
+  detailImage.src = imageElement?.src || plant.image_url || CONFIG.fallbackImage;
+  const imageState = imageElement?.dataset.imageState || (plant.image_url ? "provided" : "pending");
+  const imageCredit = $("#detailImageCredit");
+  imageCredit.replaceChildren();
+  if (imageState === "unavailable") {
+    detailImage.alt = `No verified species image available for ${plant.name || "this plant"}`;
+    imageCredit.textContent = "No verified species-specific image is currently available.";
+  } else if (imageState === "pending") {
+    detailImage.alt = `Image lookup in progress for ${plant.name || "plant"}`;
+    imageCredit.textContent = "Checking for a verified species image…";
+  } else if (imageState === "verified") {
+    detailImage.alt = `${plant.name || "Plant"} — verified image`;
+    const source = imageElement?.closest(".plant-card")?.querySelector(".image-credit a");
+    if (source) {
+      const link = document.createElement("a");
+      link.href = source.href;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = source.textContent;
+      imageCredit.append(link);
+    } else {
+      imageCredit.textContent = "Image source details are unavailable.";
+    }
+  } else {
+    detailImage.alt = `${plant.name || "Plant"} — image supplied by the curated profile`;
+    imageCredit.textContent = "Image supplied by the curated profile; source attribution is not recorded here.";
+  }
+  imageCredit.hidden = false;
   $("#detailCategory").textContent = plant.category || "Plant";
   $("#detailName").textContent = [translation.name || plant.name || "Unnamed plant", plant.tamil_name].filter(Boolean).join(" · ");
   $("#detailScientific").textContent = plant.scientific_name || "";
