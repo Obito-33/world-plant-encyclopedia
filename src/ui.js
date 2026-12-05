@@ -118,8 +118,8 @@ export function openPlantDialog(plant, imageElement) {
   detailImage.onerror = async () => {
     if (detailImage.dataset.commonsRetried === "true") {
       detailImage.src = CONFIG.fallbackImage;
-      detailImage.alt = `No verified species image available for ${plant.name || "this plant"}`;
-      imageCredit.textContent = "No verified species-specific image is currently available.";
+      detailImage.alt = `No usable image source found for ${plant.name || "this plant"}`;
+      imageCredit.textContent = "No usable image source was found for this taxon.";
       return;
     }
     detailImage.dataset.commonsRetried = "true";
@@ -128,19 +128,19 @@ export function openPlantDialog(plant, imageElement) {
       if (requestId !== detailRequestId || !modal.classList.contains("open")) return;
       if (!fallback) throw new Error("No Commons image found");
       detailImage.src = fallback.url;
-      detailImage.alt = fallback.title || `${plant.name || "Plant"} — Wikimedia Commons image`;
+      detailImage.alt = `${fallback.title || plant.name || "Plant"} — scientific-name-matched image; identification not independently verified`;
       const link = document.createElement("a");
       link.href = fallback.sourceUrl;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
-      link.textContent = `Image: ${fallback.creator} · ${fallback.license}`;
+      link.textContent = `Scientific-name-matched image · ${fallback.creator} · ${fallback.license}`;
       imageCredit.replaceChildren(link);
       imageCredit.hidden = false;
     } catch (error) {
       if (requestId !== detailRequestId) return;
       detailImage.src = CONFIG.fallbackImage;
       detailImage.alt = `No verified species image available for ${plant.name || "this plant"}`;
-      imageCredit.textContent = "No verified species-specific image is currently available.";
+      imageCredit.textContent = "No usable image source was found for this taxon.";
     }
   };
   detailImage.src = imageElement?.src || plant.image_url || CONFIG.fallbackImage;
@@ -149,12 +149,14 @@ export function openPlantDialog(plant, imageElement) {
   imageCredit.replaceChildren();
   if (imageState === "unavailable") {
     detailImage.alt = `No verified species image available for ${plant.name || "this plant"}`;
-    imageCredit.textContent = "No verified species-specific image is currently available.";
+    imageCredit.textContent = "No usable image source was found for this taxon.";
   } else if (imageState === "pending") {
     detailImage.alt = `Image lookup in progress for ${plant.name || "plant"}`;
     imageCredit.textContent = "Checking for a verified species image…";
-  } else if (imageState === "verified") {
-    detailImage.alt = `${plant.name || "Plant"} — verified image`;
+  } else if (imageState === "source-linked") {
+    detailImage.alt = imageElement?.dataset.imageMatchType === "taxon-linked"
+      ? `${plant.name || "Plant"} — GBIF taxon-linked image`
+      : `${plant.name || "Plant"} — scientific-name-matched image; identification not independently verified`;
     const source = imageElement?.closest(".plant-card")?.querySelector(".image-credit a");
     if (source) {
       const link = document.createElement("a");
@@ -334,11 +336,11 @@ export function openPlantDialog(plant, imageElement) {
         const figure = document.createElement("figure");
         const image = document.createElement("img");
         image.src = item.url;
-        image.alt = item.title;
+        image.alt = `${item.title} — associated with this GBIF taxon; identification not independently verified`;
         image.loading = "lazy";
         image.referrerPolicy = "no-referrer";
         const caption = document.createElement("figcaption");
-        caption.textContent = [item.title, item.creator, item.license].filter(Boolean).join(" · ");
+        caption.textContent = ["GBIF taxon-linked image", item.title, item.creator, item.license].filter(Boolean).join(" · ");
         figure.append(image, caption);
         if (item.source && /^https?:\/\//i.test(item.source)) {
           const link = document.createElement("a");
@@ -350,7 +352,7 @@ export function openPlantDialog(plant, imageElement) {
         }
         mediaList.append(figure);
       });
-      appendInfoSection("Species images & credits", mediaList.children.length ? mediaList : "No species-specific image is currently attached to this GBIF record.");
+      appendInfoSection("Species images & credits", mediaList.children.length ? mediaList : "No image is currently attached to this GBIF taxon record.");
 
       const profiles = details.speciesProfiles || [];
       const profileContent = document.createElement("div");
