@@ -77,6 +77,13 @@ function renderGlobalResults() {
     tag.textContent = plant.category || "Global species";
     const title = document.createElement("h3");
     title.textContent = plant.name || "Unnamed species";
+    if (plant.tamil_name) {
+      const tamil = document.createElement("p");
+      tamil.className = "plant-extra";
+      tamil.lang = "ta";
+      tamil.textContent = plant.tamil_name;
+      content.append(tamil);
+    }
     const description = document.createElement("p");
     description.textContent = plant.description || "Taxonomic record from GBIF.";
     const scientific = document.createElement("p");
@@ -105,7 +112,7 @@ function renderGlobalResults() {
     : state.globalError
       ? state.globalError
       : state.globalResults.length
-      ? `Showing ${state.globalResults.length.toLocaleString()} of ${state.globalTotal.toLocaleString()} matching records · Source: GBIF`
+      ? `Showing ${state.globalResults.length.toLocaleString()} of ${state.globalTotal.toLocaleString()} matching records · Tamil / English aliases where available · Source: GBIF`
       : "Search a plant name to explore the global species index.";
   $("#loadMoreGlobal").hidden = state.globalLoading || state.globalResults.length === 0 || state.globalOffset >= state.globalTotal;
   $("#globalEmpty").hidden = state.globalLoading || state.globalResults.length > 0 || !state.globalQuery;
