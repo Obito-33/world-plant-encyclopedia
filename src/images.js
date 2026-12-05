@@ -1,5 +1,5 @@
 import { CONFIG } from "./config.js";
-import { searchCommonsImage } from "./api.js";
+import { fetchGlobalPlantDetails, searchCommonsImage } from "./api.js";
 
 const imageCache = new Map();
 const pendingLookups = new Map();
@@ -25,7 +25,28 @@ export function resolvePlantImage(plant, imageElement, creditElement) {
 
   let lookup = pendingLookups.get(key);
   if (!lookup) {
-    lookup = searchCommonsImage(plant)
+    lookup = (async () => {
+      // Prefer image media attached to this exact GBIF taxon.
+      if (plant.gbifKey) {
+        try {
+          const details = await fetchGlobalPlantDetails(plant.gbifKey);
+          const media = details.media?.find(item => item.url);
+          if (media) {
+            return {
+              url: media.url,
+              sourceUrl: media.source || plant.gbifUrl || ("https://www.gbif.org/species/" + plant.gbifKey),
+              title: media.title,
+              creator: media.creator || "GBIF media contributor",
+              license: media.license || "See image source"
+            };
+          }
+        } catch (error) {
+          console.warn("GBIF species image lookup failed:", plant.scientific_name, error);
+        }
+      }
+      // Use Commons only when this taxon's own record has no usable image.
+      return searchCommonsImage(plant);
+    })()
       .then(result => {
         imageCache.set(key, result || null);
         return result;
