@@ -2,11 +2,12 @@
 
 ## Stage 0 — Restore and verify production startup
 
-**Status:** Startup fix verified on the live site; Supabase loaded five published plants, Mango and Tamil Chickpea searches returned results, and global/curated profiles loaded. Latest source/review display update is awaiting live verification.
+**Status:** Startup and core runtime verified on the live site; Supabase loaded five published plants, Mango and Tamil Chickpea searches returned results, and global/curated profiles loaded. Live synonym search exposed a GBIF field mismatch; fixed on `main` in `2c783e1`, awaiting Pages deployment. Latest source/review display update is also awaiting live verification.
 
 - Confirm the GitHub Pages deployment includes the fixed `src/ui.js`.
 - Confirm `initialise()` runs, the Supabase query succeeds, and published cards render.
-- Exercise English, Tamil, and scientific-name GBIF searches, pagination, profile opening, and enrichment.
+- Re-test the `Mangifera amba` synonym after Pages deploys `2c783e1`; verify accepted `Mangifera indica` appears.
+- Exercise English, Tamil, scientific-name GBIF searches, pagination, profile opening, and enrichment.
 - Capture console and failed network requests.
 - Add a lightweight automated syntax check and a browser smoke test after confirming the GitHub Pages workflow and preferred test runner.
 
