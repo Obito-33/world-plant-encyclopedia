@@ -228,7 +228,7 @@ export async function fetchGlobalPlantDetails(key) {
     }
   };
 
-  const [taxon, vernacularNames, descriptions, distributions, profiles, synonyms, media, threat] = await Promise.all([
+  const [taxon, vernacularNames, descriptions, distributions, profiles, synonyms, media, references, threat] = await Promise.all([
     getJson(`${base}?language=en`),
     optionalList("vernacularNames"),
     optionalList("descriptions"),
@@ -236,6 +236,7 @@ export async function fetchGlobalPlantDetails(key) {
     optionalList("speciesProfiles"),
     optionalList("synonyms"),
     optionalList("media"),
+    optionalList("references"),
     getJson(`${base}/iucnRedListCategory`).catch(() => null)
   ]);
 
@@ -299,6 +300,20 @@ export async function fetchGlobalPlantDetails(key) {
         license: item.license || "",
         source: item.references || ""
       })),
+    speciesProfiles: profiles.slice(0, 12).map(item => ({
+      description: item.description || "",
+      habitat: item.habitat || "",
+      lifeForm: item.lifeForm || "",
+      lifeFormDescription: item.lifeFormDescription || "",
+      source: item.source || "",
+      sourceId: item.sourceId || ""
+    })).filter(item => item.description || item.habitat || item.lifeForm || item.lifeFormDescription),
+    references: references.slice(0, 20).map(item => ({
+      citation: item.citation || item.title || item.identifier || "",
+      type: item.type || "",
+      doi: item.doi || "",
+      url: item.identifier || item.url || ""
+    })).filter(item => item.citation || item.url || item.doi),
     threatStatus: threat?.category?.code || threat?.category || threat?.iucnRedListCategory || ""
   };
 }
