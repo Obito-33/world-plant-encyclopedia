@@ -2,12 +2,13 @@
 
 ## Stage 0 — Restore and verify production startup
 
-**Status:** Startup and core runtime verified on the live site; Supabase loaded five published plants, Mango and Tamil Chickpea searches returned results, and global/curated profiles loaded. Live synonym search exposed a GBIF field mismatch; fixed on `main` in `2c783e1` (GBIF fields) and `e68e210` (matcher escaping), awaiting Pages deployment. Latest source/review display update is also awaiting live verification.
+**Status:** Startup and core runtime previously verified live. Recent source work adds synonym resolution, Tamil language-code handling, taxon-matched image filtering, profile image attribution, and explicit unavailable-image states. Mocked GBIF/image checks pass; deployment and these changes still need live verification.
 
 - Confirm the GitHub Pages deployment includes the fixed `src/ui.js`.
 - Confirm `initialise()` runs, the Supabase query succeeds, and published cards render.
 - Re-test the `Mangifera amba` synonym after Pages deploys `e68e210`; verify accepted `Mangifera indica` appears.
 - Test user-reported Tamil words not in the 35 local mappings; GBIF can only return Tamil common names it has indexed.
+- Verify taxon-matched image selection, image-credit links, and the unavailable-image placeholder on live profiles.
 - Exercise English, Tamil, scientific-name GBIF searches, pagination, profile opening, and enrichment.
 - Capture console and failed network requests.
 - Add a lightweight automated syntax check and a browser smoke test after confirming the GitHub Pages workflow and preferred test runner.
@@ -31,6 +32,7 @@
 - Add tested matching for accepted names, synonyms, hybrids, common names, Tamil aliases, and spelling variants.
 - Deduplicate results across pages and make loading/error states resilient to repeated submissions.
 - Measure API behavior and rate limits for common search classes.
+- Audit actual GBIF and Commons images for taxon match, attribution, licence, and chart/figure false positives.
 - Add filters for botanical group and useful taxonomic ranks while keeping broad coverage.
 - Keep the result catalogue dynamic; do not replace it with a short hardcoded list.
 
