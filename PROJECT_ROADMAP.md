@@ -7,6 +7,7 @@
 - Confirm the GitHub Pages deployment includes the fixed `src/ui.js`.
 - Confirm `initialise()` runs, the Supabase query succeeds, and published cards render.
 - Re-test the `Mangifera amba` synonym after Pages deploys `e68e210`; verify accepted `Mangifera indica` appears.
+- Test user-reported Tamil words not in the 34 local mappings; GBIF can only return Tamil common names it has indexed.
 - Exercise English, Tamil, scientific-name GBIF searches, pagination, profile opening, and enrichment.
 - Capture console and failed network requests.
 - Add a lightweight automated syntax check and a browser smoke test after confirming the GitHub Pages workflow and preferred test runner.
