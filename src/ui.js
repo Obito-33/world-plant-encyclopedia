@@ -5,6 +5,31 @@ import { fetchGlobalPlantDetails, fetchPlantKnowledge, fetchPublishedPlantKnowle
 const $ = (selector, root = document) => root.querySelector(selector);
 let detailRequestId = 0;
 let activeDialogSelection = null;
+let dialogTrigger = null;
+
+const plantModal = $("#plantModal");
+plantModal?.addEventListener("keydown", event => {
+  if (event.key !== "Tab") return;
+  const focusable = [...plantModal.querySelectorAll(
+    'a[href], button:not([disabled]):not(.plant-modal__backdrop), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+  )].filter(element => !element.closest("[hidden]"));
+  if (!focusable.length) {
+    event.preventDefault();
+    return;
+  }
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  if (!plantModal.contains(document.activeElement)) {
+    event.preventDefault();
+    first.focus();
+  } else if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+});
 
 export function createPlantCard(plant, onSelect) {
   const card = document.createElement("article");
@@ -81,8 +106,11 @@ export function setConnectionStatus(message, state = "info") {
 }
 
 export function openPlantDialog(plant, imageElement) {
-  activeDialogSelection = { plant, imageElement };
   const modal = $("#plantModal");
+  if (!modal.classList.contains("open")) {
+    dialogTrigger = document.activeElement?.closest?.(".plant-card") || imageElement?.closest(".plant-card") || null;
+  }
+  activeDialogSelection = { plant, imageElement };
   const requestId = ++detailRequestId;
   const translation = plant.translations?.[$("#language").value] || {};
   const detailImage = $("#detailImage");
@@ -729,4 +757,6 @@ export function closePlantDialog() {
   modal.classList.remove("open");
   modal.setAttribute("aria-hidden", "true");
   document.body.classList.remove("modal-open");
+  if (dialogTrigger?.isConnected) dialogTrigger.focus();
+  dialogTrigger = null;
 }
