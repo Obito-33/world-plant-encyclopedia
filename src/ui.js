@@ -400,7 +400,7 @@ function renderPlantKnowledge(data) {
     }
     sourceNote.textContent = (language === "ta" ? "ஆதாரம்: " : "Source: ") + (source.title || "Referenced source");
     parent.append(sourceNote);
-    if (/^https?:\\/\\//i.test(source.source_url || "")) {
+    if (/^https?:\/\//i.test(source.source_url || "")) {
       const link = document.createElement("a");
       link.href = source.source_url;
       link.target = "_blank";
