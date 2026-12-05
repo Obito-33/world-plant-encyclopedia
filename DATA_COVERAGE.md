@@ -17,7 +17,7 @@ This report separates source-code inventory from live database coverage. The con
 | Safety fact coverage | Not measured | Safety notes exist on uses and preparations; no dedicated safety table or live counts were verified. |
 | Source/reference coverage | Not measured | A `plant_sources` table and GBIF reference display path exist; live record counts and completeness are unknown. |
 | Images with creator/licence attribution | Not measured | Taxon-linked GBIF still-image selection and a mocked broken-image → Commons retry with attribution passed. Live image coverage, rendering, identification accuracy, and licence correctness remain unmeasured. |
-| English/Tamil translated profiles | Not measured | Static name mapping has 35 entries, but profile translation completeness depends on live `translations` data. |
+| English/Tamil translated profiles | Not measured | Static name mapping has 37 entries, but profile translation completeness depends on live `translations` data. |
 
 | JavaScript source validation | 8 modules | Latest checked `main` source: all 8 modules parse and relative imports resolve. This is not a runtime/browser test. |
 | Automated browser/runtime checks | 0 verified | No Actions push runs/status checks were returned for the inspected revision; no browser test harness is present in the inspected files. |
