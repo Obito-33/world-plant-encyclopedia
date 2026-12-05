@@ -26,7 +26,7 @@
     <nav class="primary-nav" aria-label="Main navigation">
       <a href="#home">Home</a>
       <a href="#explore">Explore</a>
-      <a href="#global-explorer">Global Index</a>
+      <a href="#global-explorer">Search results</a>
       <a href="#categories">Categories</a>
       <a href="#about">About</a>
       <a href="#admin">Admin</a>
@@ -48,11 +48,11 @@
         <p class="hero__intro">Explore the remarkable diversity of plant life — from familiar garden flowers to extraordinary species across the globe.</p>
         <form class="search" id="searchForm" role="search">
           <span class="search__icon" aria-hidden="true">⌕</span>
-          <label class="visually-hidden" for="searchInput">Search plants</label>
-          <input id="searchInput" type="search" name="q" placeholder="Search by plant, family or habitat…" autocomplete="off">
-          <button type="submit">Discover <span aria-hidden="true">↗</span></button>
+          <label class="visually-hidden" for="searchInput">Search all plants</label>
+          <input id="searchInput" type="search" name="q" placeholder="Search in English, தமிழ் or scientific name…" autocomplete="off">
+          <button type="submit">Search all plants <span aria-hidden="true">↗</span></button>
         </form>
-        <div class="hero__footnote"><span class="status-dot" aria-hidden="true"></span> A growing collection of botanical knowledge</div>
+        <div class="hero__footnote"><span class="status-dot" aria-hidden="true"></span> Search curated profiles and worldwide plant species</div>
       </div>
       <figure class="hero__visual">
         <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1400&q=85" alt="Sunlight filtering through a lush green forest" fetchpriority="high">
@@ -89,14 +89,9 @@
     <section class="section global-section" id="global-explorer" aria-labelledby="global-title">
       <div class="section-heading">
         <div><p class="eyebrow">WORLDWIDE TAXONOMIC DATA</p><h2 id="global-title">The global species index<span class="heading-period">.</span></h2></div>
-        <p class="section-heading__aside">Search global plant species, crops, fruits and wild plants by English, Tamil or scientific name.</p>
+        <p class="section-heading__aside">Matches from the worldwide botanical index for your search above.</p>
       </div>
-      <form class="global-search" id="globalSearchForm" role="search">
-        <label class="visually-hidden" for="globalSearchInput">Search global plant species</label>
-        <input id="globalSearchInput" type="search" placeholder="Search in English or தமிழ் — grapes / திராட்சை, chickpea / கொண்டைக்கடலை…" required minlength="2" autocomplete="off">
-        <button type="submit">Search worldwide <span aria-hidden="true">↗</span></button>
-      </form>
-      <p class="connection-status" id="globalStatus" role="status" aria-live="polite">Search a plant name to explore the global species index.</p>
+      <p class="connection-status" id="globalStatus" role="status" aria-live="polite">Search above to explore matching worldwide species.</p>
       <div class="plant-grid" id="globalPlantGrid" aria-live="polite"></div>
       <p class="empty-state" id="globalEmpty" hidden>No matching accepted plant species found. Try another name.</p>
       <div class="global-more"><button class="text-button" id="loadMoreGlobal" type="button" hidden>Load more species ↓</button></div>
