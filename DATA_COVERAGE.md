@@ -7,7 +7,7 @@ This report separates source-code inventory from live database coverage. The con
 | Measure | Observed value | Basis / limitation |
 |---|---:|---|
 | Published curated plant records | 5 | The live site reported “5 published plants loaded” during browser verification on 2026-12-05. |
-| Accepted Plantae species discoverable through GBIF | Not measured | Search is live and query-dependent; no complete GBIF count was requested or retrieved. |
+| Accepted Plantae species discoverable through GBIF | Not measured | Search is query-dependent and currently restricts results to accepted `SPECIES`; no full indexed-taxa count was retrieved. |
 | Local English/Tamil/common-name mappings | 35 | Static entries in `src/plant-names.js`; this is a resolver list, not catalogue coverage. |
 | Starter anatomy profiles in the migration seed | 5 | Aloe Vera, Lotus, Neem, Rose, and Tulsi are defined in the migration. The seed joins against existing plant rows, so inserted-row count is unknown. |
 | Starter anatomy records marked reviewed by the seed | 0 | New seed rows are inserted with `reviewed = false`; pre-existing rows may retain their prior review state. |
@@ -18,6 +18,10 @@ This report separates source-code inventory from live database coverage. The con
 | Source/reference coverage | Not measured | A `plant_sources` table and GBIF reference display path exist; live record counts and completeness are unknown. |
 | Images with creator/licence attribution | Not measured | Taxon-linked GBIF still-image selection and a mocked broken-image → Commons retry with attribution passed. Live image coverage, rendering, identification accuracy, and licence correctness remain unmeasured. |
 | English/Tamil translated profiles | Not measured | Static name mapping has 35 entries, but profile translation completeness depends on live `translations` data. |
+
+| JavaScript source validation | 8 modules | Latest checked `main` source: all 8 modules parse and relative imports resolve. This is not a runtime/browser test. |
+| Automated browser/runtime checks | 0 verified | No Actions push runs/status checks were returned for the inspected revision; no browser test harness is present in the inspected files. |
+| Taxonomic ranks searchable | 1 rank | Global search currently filters accepted species rank only. |
 
 ## Measurement needed
 
