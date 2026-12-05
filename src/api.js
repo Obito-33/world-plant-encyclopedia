@@ -11,6 +11,22 @@ async function fetchWithTimeout(url, options = {}) {
   }
 }
 
+function normalizeImageText(value) {
+  return String(value || "").normalize("NFKD").replace(/\\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+function isTaxonImageMedia(item, scientificName, commonNames = []) {
+  const title = normalizeImageText(item.title);
+  if (!title) return false;
+  const titleWords = new Set(title.split(" "));
+  const scientificWords = normalizeImageText(scientificName).split(" ").filter(Boolean);
+  if (scientificWords.length >= 2 && scientificWords.every(word => titleWords.has(word))) return true;
+  return commonNames.some(name => {
+    const normalized = normalizeImageText(name);
+    return normalized.length >= 5 && title.includes(normalized);
+  });
+}
+
 export async function fetchPublishedPlants() {
   const query = new URLSearchParams({
     select: SELECTED_PLANT_FIELDS,
@@ -188,13 +204,14 @@ export async function searchGlobalPlantSpecies(term, offset = 0, limit = 24) {
 }
 
 /** Fetch only image media for a taxon; used by search cards to avoid loading every detail endpoint. */
-export async function fetchGlobalPlantMedia(key) {
+export async function fetchGlobalPlantMedia(key, scientificName, commonNames = []) {
   const url = `https://api.gbif.org/v1/species/${encodeURIComponent(key)}/media`;
   const response = await fetchWithTimeout(url);
   if (!response.ok) throw new Error(`GBIF media request failed (${response.status})`);
   const payload = await response.json();
   return (payload.results || [])
     .filter(item => item.type === "StillImage" && item.identifier && /^https?:\/\//i.test(item.identifier))
+    .filter(item => isTaxonImageMedia(item, scientificName, commonNames))
     .slice(0, 8)
     .map(item => ({
       url: item.identifier,
@@ -287,6 +304,7 @@ export async function fetchGlobalPlantDetails(key) {
       })),
     media: media
       .filter(item => item.type === "StillImage" && item.identifier && /^https?:\/\//i.test(item.identifier))
+      .filter(item => isTaxonImageMedia(item, taxon.canonicalName || taxon.scientificName, [...englishNames, ...tamilNames]))
       .slice(0, 8)
       .map(item => ({
         url: item.identifier,
