@@ -7,7 +7,7 @@
 - Confirm the GitHub Pages deployment includes the fixed `src/ui.js`.
 - Confirm `initialise()` runs, the Supabase query succeeds, and published cards render.
 - Re-test the `Mangifera amba` synonym after Pages deploys `e68e210`; verify accepted `Mangifera indica` appears.
-- Test user-reported Tamil words not in the 35 local mappings; the resolver contains 37 local mappings and GBIF can only return other Tamil names it has indexed.
+- Test user-reported Tamil names not covered by the 37 local mappings; other names depend on GBIF vernacular-name indexing.
 - Verify GBIF taxon-linked image selection, Commons retry after a broken card or dialog image, image-credit links, and the unavailable-image state on live profiles.
 - Exercise English, Tamil, scientific-name GBIF searches, pagination, profile opening, and enrichment.
 - Capture console and failed network requests.
