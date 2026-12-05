@@ -22,7 +22,7 @@ Starting revision: `02b5388854e3e0113968d203009860d30f3bf1a1`
 - The live site served its page structure, but JavaScript startup failed at `src/ui.js`; the collection stayed at “Connecting to the botanical collection…”.
 - The error was an unmatched closing parenthesis in the empty knowledge-section text assignment. It is fixed on `main` in commit `9e127db`.
 - After the fix, all eight JavaScript modules in `src/` parsed successfully as ES modules using Node's `vm.SourceTextModule`.
-- The live Pages site later loaded successfully: Supabase reported five published plants; Mango and Tamil Chickpea searches returned GBIF results; global Mango and curated Aloe profiles opened and loaded enrichment. No console errors or warnings were observed during those checks.
+- The live Pages site later loaded successfully: Supabase reported five published plants; Mango and Tamil Chickpea searches returned GBIF results; global Mango and curated Aloe profiles opened and loaded enrichment. A fresh check also found the Tamil search `வாழை` returned Banana, and a GBIF-indexed Tamil vernacular name returned its taxon. No console errors or warnings were observed during those checks.
 - A later live search for the scientific synonym `Mangifera amba` returned no results. The GBIF strict matcher identifies it as a synonym of accepted `Mangifera indica` through `acceptedUsageKey`; the previous code checked the wrong response fields. Fixed the response-field handling in `2c783e1` and the matcher escaping in `e68e210` on `main`; the live site has not yet been observed serving either fix. Source/review labels, pagination, image-source coverage, and the synonym fix still need live verification.
 
 ## B. Partially completed
