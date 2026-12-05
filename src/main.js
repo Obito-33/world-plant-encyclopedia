@@ -1,7 +1,7 @@
 import { fetchPublishedPlants, searchGlobalPlantSpecies } from "./api.js";
 import { CONFIG } from "./config.js";
 import { signInAsAdmin, getAdminSession, clearAdminSession } from "./auth.js";
-import { renderPlantGrid, setConnectionStatus, openPlantDialog, closePlantDialog } from "./ui.js";
+import { renderPlantGrid, setConnectionStatus, openPlantDialog, closePlantDialog, refreshOpenPlantDialog } from "./ui.js";
 /* Remove legacy credentials accidentally placed in the query string. */
 if (new URL(location.href).searchParams.has("password") || new URL(location.href).searchParams.has("email")) {
   const cleanUrl = new URL(location.href);
@@ -275,6 +275,7 @@ $("#globalSearchForm").addEventListener("submit", event => {
 });
 $("#language").addEventListener("change", event => {
   document.documentElement.lang = event.currentTarget.value;
+  refreshOpenPlantDialog();
 });
 $("#loadMoreGlobal").addEventListener("click", () => loadGlobalSpecies({ append: true }));
 
