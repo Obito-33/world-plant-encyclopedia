@@ -42,7 +42,7 @@ export function resolvePlantImage(plant, imageElement, creditElement) {
     try {
       const fallback = await runLimitedImageLookup(() => searchCommonsImage(plant));
       if (fallback) {
-        const candidate = { ...fallback, matchType: "name-matched" };
+        const candidate = { ...fallback, matchType: fallback.matchType || "name-matched" };
         imageCache.set(key, candidate);
         imageElement.addEventListener("error", () => applyUnavailableImage(plant, imageElement, creditElement), { once: true });
         applyImage(candidate, imageElement, creditElement);
@@ -98,7 +98,7 @@ export function resolvePlantImage(plant, imageElement, creditElement) {
         }
       }
       const commonsImage = await searchCommonsImage(plant);
-      return commonsImage ? { ...commonsImage, matchType: "name-matched" } : null;
+      return commonsImage ? { ...commonsImage, matchType: commonsImage.matchType || "name-matched" } : null;
     })
       .then(result => {
         imageCache.set(key, result || null);
@@ -140,7 +140,9 @@ function applyImage(result, imageElement, creditElement) {
 
   const matchLabel = result.matchType === "taxon-linked"
     ? "GBIF taxon-linked image"
-    : "Scientific-name-matched image; identification not independently verified";
+    : result.matchType === "genus-matched"
+      ? "Genus-matched image; species not specified"
+      : "Scientific-name-matched image; identification not independently verified";
   const creditText = `${matchLabel} · ${result.creator} · ${result.license}`;
   if (/^https?:\/\//i.test(result.sourceUrl || "")) {
     const link = document.createElement("a");
