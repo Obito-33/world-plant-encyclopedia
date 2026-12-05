@@ -192,6 +192,24 @@ export async function searchGlobalPlantSpecies(term, offset = 0, limit = 24) {
   };
 }
 
+/** Fetch only image media for a taxon; used by search cards to avoid loading every detail endpoint. */
+export async function fetchGlobalPlantMedia(key) {
+  const url = `https://api.gbif.org/v1/species/${encodeURIComponent(key)}/media`;
+  const response = await fetchWithTimeout(url);
+  if (!response.ok) throw new Error(`GBIF media request failed (${response.status})`);
+  const payload = await response.json();
+  return (payload.results || [])
+    .filter(item => item.type === "StillImage" && item.identifier && /^https?:\/\//i.test(item.identifier))
+    .slice(0, 8)
+    .map(item => ({
+      url: item.identifier,
+      title: item.title || "Species image",
+      creator: item.creator || "",
+      license: item.license || "",
+      source: item.references || ""
+    }));
+}
+
 /** Fetch detailed taxonomy and descriptive data for a GBIF backbone taxon. */
 export async function fetchGlobalPlantDetails(key) {
   const base = `https://api.gbif.org/v1/species/${encodeURIComponent(key)}`;
