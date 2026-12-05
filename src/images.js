@@ -5,6 +5,7 @@ const imageCache = new Map();
 const pendingLookups = new Map();
 
 export function resolvePlantImage(plant, imageElement, creditElement) {
+  imageElement.dataset.imageState = plant.image_url ? "provided" : "pending";
   imageElement.addEventListener("error", () => applyUnavailableImage(plant, imageElement, creditElement), { once: true });
   if (plant.image_url) {
     imageElement.src = plant.image_url;
@@ -69,6 +70,7 @@ export function resolvePlantImage(plant, imageElement, creditElement) {
 }
 
 function applyUnavailableImage(plant, imageElement, creditElement) {
+  imageElement.dataset.imageState = "unavailable";
   imageElement.src = CONFIG.fallbackImage;
   imageElement.alt = `No verified species image available for ${plant.name || plant.scientific_name || "this plant"}`;
   creditElement.textContent = "No verified species-specific image is currently available.";
@@ -76,6 +78,7 @@ function applyUnavailableImage(plant, imageElement, creditElement) {
 }
 
 function applyImage(result, imageElement, creditElement) {
+  imageElement.dataset.imageState = "verified";
   imageElement.src = result.url;
   imageElement.alt = result.title
     ? `${result.title} — ${imageElement.alt || "plant"}`
