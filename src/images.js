@@ -99,7 +99,7 @@ export function resolvePlantImage(plant, imageElement, creditElement) {
 function applyUnavailableImage(plant, imageElement, creditElement) {
   imageElement.dataset.imageState = "unavailable";
   imageElement.src = CONFIG.fallbackImage;
-  imageElement.alt = `No verified species image available for ${plant.name || plant.scientific_name || "this plant"}`;
+  imageElement.alt = `No usable image source found for ${plant.name || plant.scientific_name || "this plant"}`;
   creditElement.textContent = "No usable image source was found for this taxon.";
   creditElement.hidden = false;
 }
