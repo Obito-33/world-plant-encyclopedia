@@ -13,7 +13,7 @@ Starting revision: `02b5388854e3e0113968d203009860d30f3bf1a1`
 - The UI has local collection search, category filters, a global GBIF species search, pagination controls, and a plant details dialog.
 - GBIF helpers request accepted Plantae species, taxon details, vernacular names, synonyms, distributions, profiles, references, media, and IUCN category where available.
 - Exact English/Tamil crop-name mappings can resolve to scientific names. The current mapping contains 35 entries.
-- Image lookup prefers taxon media with a scientific/common-name match, then can fall back to exact-name Wikimedia Commons search. The UI displays image attribution; profiles explicitly label unavailable image sources or unmatched images.
+- GBIF media is taxon-linked, so accepted still images no longer require the taxon name in their title; obvious charts and research graphics are filtered. The UI displays attribution and retries an exact-name Wikimedia Commons lookup if the selected image fails to load. Mocked broken-GBIF-image fallback passed; live image loading after deployment remains unverified.
 - Curated knowledge migrations define sources, uses, preparations, cultivation, anatomy, and life-cycle tables with published-read and admin-write RLS policies.
 - The UI uses DOM construction and `textContent` for plant and provider text in the inspected rendering paths.
 
@@ -24,7 +24,7 @@ Starting revision: `02b5388854e3e0113968d203009860d30f3bf1a1`
 - After the fix, all eight JavaScript modules in `src/` parsed successfully as ES modules using Node's `vm.SourceTextModule`.
 - The live Pages site later loaded successfully: Supabase reported five published plants; Mango and Tamil Chickpea searches returned GBIF results; global Mango and curated Aloe profiles opened and loaded enrichment. A fresh check also found the Tamil search `வாழை` returned Banana, and a GBIF-indexed Tamil vernacular name returned its taxon. No console errors or warnings were observed during those checks.
 - A later live search for the scientific synonym `Mangifera amba` returned no results. The GBIF strict matcher identifies it as a synonym of accepted `Mangifera indica` through `acceptedUsageKey`; the previous code checked the wrong response fields. Fixed the response-field handling in `2c783e1` and matcher escaping in `e68e210` on `main`; live verification remains pending.
-- Mocked GBIF detail/media checks passed: five changed JavaScript modules parse, research-chart and unrelated image titles are filtered out, the matched species image retains a source, and `eng`/`tam` vernacular names appear in the profile. Pages deployment of these newest changes has not been confirmed.
+- Mocked GBIF detail/media checks passed: five changed JavaScript modules parse, research-chart and unrelated image titles are filtered out, taxon-linked media without a scientific-name title is accepted, matched images retain a source, and `eng`/`tam` vernacular names appear in the profile. After the image retry change, all eight modules parsed and the mocked broken-GBIF-image → Commons retry retained attribution. Pages deployment and actual browser image rendering remain unconfirmed.
 
 ## B. Partially completed
 
@@ -52,7 +52,7 @@ Starting revision: `02b5388854e3e0113968d203009860d30f3bf1a1`
 3. **Migration dependency:** `20261204_plant_anatomy_lifecycle.sql` references `public.plant_sources`, while `20261204_plant_knowledge_library.sql` creates it. In filename order, anatomy comes first and a fresh migration run can fail.
 4. **Undeclared database prerequisites:** migrations assume `public.plants` and `public.is_plant_admin()` exist. No migration in this repository creates them.
 5. **Session expiry:** the admin access token is stored in `sessionStorage` with an expiry timestamp, but the client has no refresh-token flow. The UI clears expired sessions on page load.
-6. **Search and image coverage (partially fixed):** the local Tamil/common-name resolver is finite (35 mappings); other Tamil names depend on GBIF indexing that vernacular. Unicode formatting and whitespace are normalized (`ca574f0`, `885b1ebc`), and live searches for `வாழை` and a GBIF-indexed Tamil name returned results. Synonym handling was fixed in `2c783e1` and `e68e210`, awaiting live deployment verification. Image titles are now matched to taxon names and research figures are filtered, but real-world image coverage/accuracy still needs live review.
+6. **Search and image coverage (partially fixed):** the local Tamil/common-name resolver is finite (35 mappings); other Tamil names depend on GBIF indexing that vernacular. Unicode formatting and whitespace are normalized (`ca574f0`, `885b1ebc`), and live searches for `வாழை` and a GBIF-indexed Tamil name returned results. Synonym handling was fixed in `2c783e1` and `e68e210`, awaiting live deployment verification. GBIF-linked still images are selected by taxon media association rather than title alone, with obvious research graphics filtered. Broken images retry Commons once, then show an explicit unavailable state. Live loading, image identification accuracy, and licence coverage still need browser review.
 
 ## E. Highest-priority next action
 
