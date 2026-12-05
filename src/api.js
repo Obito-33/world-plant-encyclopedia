@@ -262,10 +262,10 @@ export async function fetchGlobalPlantDetails(key) {
     vernacularNames.map(item => item.vernacularName).filter(Boolean)
   )].slice(0, 20);
   const tamilNames = [...new Set(vernacularNames
-    .filter(item => /^ta(?:-|$)/i.test(item.language || ""))
+    .filter(item => /^(?:ta|tam)(?:-|$)/i.test(item.language || ""))
     .map(item => item.vernacularName).filter(Boolean))].slice(0, 12);
   const englishNames = [...new Set(vernacularNames
-    .filter(item => /^en(?:-|$)/i.test(item.language || ""))
+    .filter(item => /^(?:en|eng)(?:-|$)/i.test(item.language || ""))
     .map(item => item.vernacularName).filter(Boolean))].slice(0, 12);
 
   const recordedPlaces = [...new Set(
