@@ -12,12 +12,12 @@ async function fetchWithTimeout(url, options = {}) {
 }
 
 function normalizeImageText(value) {
-  return String(value || "").normalize("NFKD").replace(/\\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  return String(value || "").normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 }
 
 function isTaxonImageMedia(item, scientificName, commonNames = []) {
   const title = normalizeImageText(item.title);
-  if (!title) return false;
+  if (!title || /\\b(?:spectrum|spectra|chart|graph|plot|table|distribution map)\\b/i.test(title)) return false;
   const titleWords = new Set(title.split(" "));
   const scientificWords = normalizeImageText(scientificName).split(" ").filter(Boolean);
   if (scientificWords.length >= 2 && scientificWords.every(word => titleWords.has(word))) return true;
