@@ -21,6 +21,7 @@
 
 - Obtain a read-only schema and row-count snapshot for `plants`, `plant_admins` (if present), `plant_sources`, uses, preparations, cultivation, anatomy, and life-cycle tables.
 - Inspect policies, grants, functions, triggers, migration history, and reviewed flags.
+- Check whether the starter anatomy upsert can overwrite reviewed rows before any replay or repair; prepare a forward-only guarded fix if the remote migration already ran.
 - Document exact prerequisites and execution order.
 - Resolve migration ordering and source seeding only after checking live migration history; never rename or replay an already-applied migration blindly.
 - Prepare a forward-only migration that resolves dependency order without changing existing access semantics.
