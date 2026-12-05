@@ -1,4 +1,5 @@
 import { fetchPublishedPlants, searchGlobalPlantSpecies } from "./api.js";
+import { CONFIG } from "./config.js";
 import { signInAsAdmin, getAdminSession, clearAdminSession } from "./auth.js";
 import { renderPlantGrid, setConnectionStatus, openPlantDialog, closePlantDialog } from "./ui.js";
 /* Remove legacy credentials accidentally placed in the query string. */
@@ -61,7 +62,7 @@ function renderGlobalResults() {
 
     const image = document.createElement("img");
     image.className = "plant-card__image";
-    image.src = plant.image_url || "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=900";
+    image.src = plant.image_url || CONFIG.fallbackImage;
     image.alt = `${plant.name} plant`;
     image.loading = "lazy";
     image.decoding = "async";
@@ -128,7 +129,7 @@ function renderPlantGridInto(fragment, plants, onSelect) {
 
     const image = document.createElement("img");
     image.className = "plant-card__image";
-    image.src = plant.image_url || "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=900";
+    image.src = plant.image_url || CONFIG.fallbackImage;
     image.alt = `${plant.name} plant`;
     image.loading = "lazy";
     image.decoding = "async";
