@@ -163,7 +163,14 @@ export function openPlantDialog(plant, imageElement) {
     fetchGlobalPlantDetails(plant.gbifKey).then(details => {
       if (requestId !== detailRequestId || !modal.classList.contains("open")) return;
       const names = details.commonNames;
-      $("#detailCommonNames").textContent = names.length ? names.join(" · ") : "No common names are recorded in this GBIF entry.";
+      const bilingualNames = [
+        details.englishNames?.length ? "English: " + details.englishNames.join(", ") : "",
+        details.tamilNames?.length ? "தமிழ்: " + details.tamilNames.join(", ") : "",
+        names.length ? "Other recorded names: " + names.join(" · ") : ""
+      ].filter(Boolean);
+      $("#detailCommonNames").textContent = bilingualNames.length
+        ? bilingualNames.join(" | ")
+        : "No common names are recorded in this GBIF entry.";
       $("#detailDescription").textContent = details.description || "No descriptive text is available in this taxonomic record.";
       $("#detailAbout").textContent = details.habitats.length
         ? `Recorded habitat / life-form information: ${details.habitats.join(", ")}.`
