@@ -22,7 +22,7 @@ Starting revision: `02b5388854e3e0113968d203009860d30f3bf1a1`
 - The live site served its page structure, but JavaScript startup failed at `src/ui.js`; the collection stayed at “Connecting to the botanical collection…”.
 - The error was an unmatched closing parenthesis in the empty knowledge-section text assignment. It is fixed on `main` in commit `9e127db`.
 - After the fix, all eight JavaScript modules in `src/` parsed successfully as ES modules using Node's `vm.SourceTextModule`.
-- As of 10:50 UTC, the live Pages site still reported the old syntax error and remained on its loading message after the main-branch source fix. This indicates the live asset is stale or the Pages deployment has not picked up the new revision; the deployment configuration/status was not available through the connected repository reader. Runtime data loading, search, enrichment, profile dialogs, and console health remain blocked until the live asset updates.
+- As of 10:50 UTC, the live Pages site still reported the old syntax error and remained on its loading message after the main-branch source fix. This indicates the live asset is stale or the Pages deployment has not picked up the new revision; the deployment configuration/status was not available through the connected repository reader. After Pages refreshed, Supabase connected and reported five published plants; Mango search and a Tamil Chickpea alias returned GBIF results; a global Mango profile and its enrichment loaded; a curated Aloe profile and its structured knowledge loaded. The browser console showed no errors or warnings during those checks. Pagination, image-source coverage, and the newest source/review display change still need verification.
 
 ## B. Partially completed
 
@@ -30,7 +30,7 @@ Starting revision: `02b5388854e3e0113968d203009860d30f3bf1a1`
 - Tamil support includes a 34-entry local crop/common-name mapping and some GBIF vernacular-name display. Most page navigation, form labels, knowledge headings, safety guidance, and profile copy remain English.
 - Profile sections cover taxonomy and a broad framework for anatomy, life cycle, uses, food preparation, cultivation, ecology, distribution, conservation, safety, economic importance, images, and sources. Much of this is general guidance rather than verified species-specific information.
 - Some fields now explicitly say research is pending when curated descriptions, uses, or translations are absent. Database-driven empty states and language coverage have not been audited against live rows.
-- The admin flow supports sign-in, permission checking, and password recovery only. It has no plant editor, publishing controls, source review workflow, or research approval interface.
+- The admin flow supports sign-in, permission checking, and password recovery only. It has no plant editor, publishing controls, source review workflow, or research approval interface. Curated records now display review status and linked source titles/URLs in code; that latest display change has not yet been checked on the live site.
 - The SQL includes five starter anatomy profiles (Aloe Vera, Lotus, Neem, Rose, and Tulsi). New rows created by the seed use `reviewed = false`; existing database values and actual row counts were not available for inspection.
 - Life-cycle stages are backfilled from anatomy JSON with `reviewed = false` for new rows; existing rows are left untouched by the conflict clause.
 
@@ -46,11 +46,12 @@ Starting revision: `02b5388854e3e0113968d203009860d30f3bf1a1`
 ## D. Bugs and risks
 
 1. **Fixed on main:** the unmatched `)` in `src/ui.js` prevented all modules that import it from loading. The published site was observed in this failed state before the fix. Syntax parsing passes now; live deployment and runtime behavior have not yet been confirmed.
-2. **Migration dependency:** `20261204_plant_anatomy_lifecycle.sql` references `public.plant_sources`, while `20261204_plant_knowledge_library.sql` creates it. In filename order, anatomy comes first and a fresh migration run can fail.
-3. **Undeclared database prerequisites:** migrations assume `public.plants` and `public.is_plant_admin()` exist. No migration in this repository creates them.
-4. **Session expiry:** the admin access token is stored in `sessionStorage` with an expiry timestamp, but the client has no refresh-token flow. The UI clears expired sessions on page load.
-5. **Search coverage:** the local Tamil/common-name resolver is finite (34 mappings); arbitrary Tamil names and spelling variants are not guaranteed to resolve. Synonym search behavior depends on GBIF's search response and has not been verified end to end.
+2. **Citation presentation (fixed in current main source; live verification pending):** curated records previously displayed only a generic linked-source note and did not expose the citation title or URL. The renderer now resolves source IDs to source records and displays safe HTTP(S) links plus review state.
+3. **Migration dependency:** `20261204_plant_anatomy_lifecycle.sql` references `public.plant_sources`, while `20261204_plant_knowledge_library.sql` creates it. In filename order, anatomy comes first and a fresh migration run can fail.
+4. **Undeclared database prerequisites:** migrations assume `public.plants` and `public.is_plant_admin()` exist. No migration in this repository creates them.
+5. **Session expiry:** the admin access token is stored in `sessionStorage` with an expiry timestamp, but the client has no refresh-token flow. The UI clears expired sessions on page load.
+6. **Search coverage:** the local Tamil/common-name resolver is finite (34 mappings); arbitrary Tamil names and spelling variants are not guaranteed to resolve. Synonym search behavior depends on GBIF's search response and has not been verified end to end.
 
 ## E. Highest-priority next action
 
-First resolve why GitHub Pages still serves the pre-fix UI bundle, then verify runtime loading. After that inspect the actual Supabase schema and migration history before changing database migrations. The database inspection is necessary to avoid duplicating or weakening existing tables and RLS policies.
+Inspect the live Supabase schema and migration history before changing database migrations; then verify the source/review rendering change and broader search/pagination behavior. The database inspection is necessary to avoid duplicating or weakening existing tables and RLS policies.
