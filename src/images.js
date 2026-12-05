@@ -1,5 +1,5 @@
 import { CONFIG } from "./config.js";
-import { fetchGlobalPlantDetails, searchCommonsImage } from "./api.js";
+import { fetchGlobalPlantMedia, searchCommonsImage } from "./api.js";
 
 const imageCache = new Map();
 const pendingLookups = new Map();
@@ -29,8 +29,8 @@ export function resolvePlantImage(plant, imageElement, creditElement) {
       // Prefer image media attached to this exact GBIF taxon.
       if (plant.gbifKey) {
         try {
-          const details = await fetchGlobalPlantDetails(plant.gbifKey);
-          const media = details.media?.find(item => item.url);
+          const mediaItems = await fetchGlobalPlantMedia(plant.gbifKey);
+          const media = mediaItems.find(item => item.url);
           if (media) {
             return {
               url: media.url,
