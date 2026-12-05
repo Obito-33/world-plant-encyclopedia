@@ -2,13 +2,13 @@
 
 ## Stage 0 — Restore and verify production startup
 
-**Status:** Startup and core runtime previously verified live. Recent source work adds synonym resolution, Tamil language-code handling, taxon-linked still-image selection, image attribution, and a Commons retry when the chosen image fails. Mocked retry passed with attribution. Pages deployment and rendered live images still need verification.
+**Status:** Startup and core runtime previously verified live. Recent source work adds synonym resolution, Tamil language-code handling, taxon-linked still-image selection, image attribution, and a Commons retry when the chosen image fails. Mocked card-image retry passed with attribution; the detail dialog now has the same retry path. Pages deployment and rendered live images still need verification.
 
 - Confirm the GitHub Pages deployment includes the fixed `src/ui.js`.
 - Confirm `initialise()` runs, the Supabase query succeeds, and published cards render.
 - Re-test the `Mangifera amba` synonym after Pages deploys `e68e210`; verify accepted `Mangifera indica` appears.
 - Test user-reported Tamil words not in the 35 local mappings; GBIF can only return Tamil common names it has indexed.
-- Verify GBIF taxon-linked image selection, Commons retry after a broken image, image-credit links, and the unavailable-image state on live profiles.
+- Verify GBIF taxon-linked image selection, Commons retry after a broken card or dialog image, image-credit links, and the unavailable-image state on live profiles.
 - Exercise English, Tamil, scientific-name GBIF searches, pagination, profile opening, and enrichment.
 - Capture console and failed network requests.
 - Add a lightweight automated syntax check and a browser smoke test after confirming the GitHub Pages workflow and preferred test runner.
