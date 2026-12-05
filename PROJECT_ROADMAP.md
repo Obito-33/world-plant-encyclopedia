@@ -2,7 +2,7 @@
 
 ## Stage 0 — Restore and verify production startup
 
-**Status:** Source parser bug fixed on `main`; Pages/runtime verification pending.
+**Status:** Source parser bug fixed on `main`; live Pages still served the old failing asset during recheck, so runtime verification is blocked by deployment pickup.
 
 - Confirm the GitHub Pages deployment includes the fixed `src/ui.js`.
 - Confirm `initialise()` runs, the Supabase query succeeds, and published cards render.
