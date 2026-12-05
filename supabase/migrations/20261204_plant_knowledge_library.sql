@@ -26,6 +26,21 @@ create table if not exists public.plant_sources (
   )
 );
 
+-- Complete the anatomy source relationship when anatomy ran first.
+do $migration$
+begin
+  if to_regclass('public.plant_anatomy') is not null and not exists (
+    select 1 from pg_constraint
+    where conname = 'plant_anatomy_source_id_fkey'
+      and conrelid = 'public.plant_anatomy'::regclass
+  ) then
+    alter table public.plant_anatomy
+      add constraint plant_anatomy_source_id_fkey
+      foreign key (source_id) references public.plant_sources(id) on delete set null;
+  end if;
+end
+$migration$;
+
 create table if not exists public.plant_uses (
   id uuid primary key default gen_random_uuid(),
   plant_id uuid not null references public.plants(id) on delete cascade,

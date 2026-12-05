@@ -16,13 +16,30 @@ create table if not exists public.plant_anatomy (
   life_cycle_type text,
   life_cycle jsonb not null default '[]'::jsonb,
   biological_notes text,
-  source_id uuid references public.plant_sources(id) on delete set null,
+  source_id uuid,
   language_code text not null default 'en',
   reviewed boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint plant_anatomy_life_cycle_array check (jsonb_typeof(life_cycle) = 'array')
 );
+
+
+-- The knowledge-library migration creates plant_sources later in filename order.
+-- Add the optional source foreign key whenever that table is available.
+do $migration$
+begin
+  if to_regclass('public.plant_sources') is not null and not exists (
+    select 1 from pg_constraint
+    where conname = 'plant_anatomy_source_id_fkey'
+      and conrelid = 'public.plant_anatomy'::regclass
+  ) then
+    alter table public.plant_anatomy
+      add constraint plant_anatomy_source_id_fkey
+      foreign key (source_id) references public.plant_sources(id) on delete set null;
+  end if;
+end
+$migration$;
 
 create index if not exists plant_anatomy_plant_id_idx on public.plant_anatomy(plant_id);
 alter table public.plant_anatomy enable row level security;
