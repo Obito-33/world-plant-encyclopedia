@@ -17,7 +17,8 @@ function normalizeImageText(value) {
 
 function isTaxonImageMedia(item, scientificName, commonNames = []) {
   const title = normalizeImageText(item.title);
-  if (!title || /\\b(?:spectrum|spectra|chart|graph|plot|table|distribution map)\\b/i.test(title)) return false;
+  const nonPhotoTerms = new Set(["spectrum", "spectra", "chart", "graph", "plot", "table", "map"]);
+  if (!title || title.split(" ").some(word => nonPhotoTerms.has(word))) return false;
   const titleWords = new Set(title.split(" "));
   const scientificWords = normalizeImageText(scientificName).split(" ").filter(Boolean);
   if (scientificWords.length >= 2 && scientificWords.every(word => titleWords.has(word))) return true;
