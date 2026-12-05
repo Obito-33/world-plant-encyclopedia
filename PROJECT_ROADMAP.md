@@ -17,12 +17,13 @@
 
 ## Stage 1 — Database and migration audit
 
-**Status:** Static migration review completed; live database schema/history unavailable. Anatomy references `plant_sources`, but the anatomy filename sorts before the migration that creates that table. The starter anatomy seed names sources without inserting those source records.
+**Status:** Static migration review completed; live database schema/history unavailable. All three migration filenames share the date-only `20261204` version prefix. Their version uniqueness/order is unresolved. Anatomy references `plant_sources`, but anatomy sorts before the migration creating that table; the seed names sources without inserting those records.
 
 - Obtain a read-only schema and row-count snapshot for `plants`, `plant_admins` (if present), `plant_sources`, uses, preparations, cultivation, anatomy, and life-cycle tables.
 - Inspect policies, grants, functions, triggers, migration history, and reviewed flags.
 - Check whether the starter anatomy upsert can overwrite reviewed rows before any replay or repair; prepare a forward-only guarded fix if the remote migration already ran.
 - Document exact prerequisites and execution order.
+- Reconcile duplicate/date-only migration versions with the remote migration history before selecting safe forward-only filenames.
 - Resolve migration ordering and source seeding only after checking live migration history; never rename or replay an already-applied migration blindly.
 - Prepare a forward-only migration that resolves dependency order without changing existing access semantics.
 - Run it against a disposable Supabase project or restored schema before production.
