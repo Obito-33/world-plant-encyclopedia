@@ -139,7 +139,7 @@ export function openPlantDialog(plant, imageElement) {
     } catch (error) {
       if (requestId !== detailRequestId) return;
       detailImage.src = CONFIG.fallbackImage;
-      detailImage.alt = `No verified species image available for ${plant.name || "this plant"}`;
+      detailImage.alt = `No usable image source found for ${plant.name || "this plant"}`;
       imageCredit.textContent = "No usable image source was found for this taxon.";
     }
   };
@@ -148,11 +148,11 @@ export function openPlantDialog(plant, imageElement) {
   const imageCredit = $("#detailImageCredit");
   imageCredit.replaceChildren();
   if (imageState === "unavailable") {
-    detailImage.alt = `No verified species image available for ${plant.name || "this plant"}`;
+    detailImage.alt = `No usable image source found for ${plant.name || "this plant"}`;
     imageCredit.textContent = "No usable image source was found for this taxon.";
   } else if (imageState === "pending") {
     detailImage.alt = `Image lookup in progress for ${plant.name || "plant"}`;
-    imageCredit.textContent = "Checking for a verified species image…";
+    imageCredit.textContent = "Checking for a taxon-linked or name-matched image…";
   } else if (imageState === "source-linked") {
     detailImage.alt = imageElement?.dataset.imageMatchType === "taxon-linked"
       ? `${plant.name || "Plant"} — GBIF taxon-linked image`
