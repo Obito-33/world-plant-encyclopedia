@@ -194,7 +194,7 @@ export function openPlantDialog(plant, imageElement) {
       });
       $("#detailFacts").replaceChildren(factsFragment);
 
-      const knowledge = $("#detailKnowledge");
+      const knowledge = $("#detailGlobalKnowledge");
       const appendInfoSection = (heading, content) => {
         const section = document.createElement("section");
         section.className = "detail-section knowledge-section";
