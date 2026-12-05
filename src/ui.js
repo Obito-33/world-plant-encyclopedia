@@ -151,7 +151,7 @@ export function openPlantDialog(plant, imageElement) {
   }
 
   if (plant.gbifKey) {
-    fetchPublishedPlantKnowledgeByScientificName(plant.scientific_name).then(data => {
+    fetchPublishedPlantKnowledgeByScientificName(plant.canonical_scientific_name || plant.scientific_name).then(data => {
       if (requestId !== detailRequestId || !modal.classList.contains("open")) return;
       renderPlantKnowledge(data || {});
     }).catch(error => {
