@@ -35,67 +35,50 @@ export async function fetchPublishedPlants() {
 }
 
 export async function searchCommonsImage(plant) {
-  const scientificName = (plant.scientific_name || "").trim();
-  const commonName = (plant.name || "").trim();
+  const scientificName = (plant.canonical_scientific_name || plant.scientific_name || "").trim();
+  if (!scientificName) return null;
   const searchTerms = [
-    scientificName && `"${scientificName}" plant`,
-    commonName && `"${commonName}" plant`,
-    scientificName && `${scientificName} botanical`
-  ].filter(Boolean);
-
+    '"' + scientificName + '" plant',
+    scientificName + " botanical specimen"
+  ];
   const seen = new Set();
+  const tokens = scientificName.toLowerCase().split(/[^a-z0-9]+/).filter(token => token.length > 2 && token !== "hybrid");
+  if (tokens.length < 2) return null;
   for (const term of searchTerms) {
     const query = new URLSearchParams({
-      action: "query",
-      format: "json",
-      generator: "search",
-      gsrsearch: term,
-      gsrnamespace: "6",
-      gsrlimit: "12",
-      gsrsort: "relevance",
-      prop: "imageinfo",
-      iiprop: "url|extmetadata",
-      iiurlwidth: "1000",
-      iiextmetadatafilter: "LicenseShortName|Artist|Credit",
-      origin: "*"
+      action: "query", format: "json", generator: "search", gsrsearch: term,
+      gsrnamespace: "6", gsrlimit: "20", gsrsort: "relevance",
+      prop: "imageinfo", iiprop: "url|extmetadata", iiurlwidth: "1000",
+      iiextmetadatafilter: "LicenseShortName|Artist|Credit|ImageDescription|ObjectName", origin: "*"
     });
-
-    const response = await fetchWithTimeout(`${CONFIG.commonsEndpoint}?${query}`);
-    if (!response.ok) throw new Error(`Wikimedia Commons returned ${response.status}`);
-
+    const response = await fetchWithTimeout(CONFIG.commonsEndpoint + "?" + query);
+    if (!response.ok) throw new Error("Wikimedia Commons returned " + response.status);
     const data = await response.json();
-    const pages = Object.values(data.query?.pages ?? {});
-    const candidates = pages
-      .filter(page => {
-        const info = page.imageinfo?.[0];
-        return info?.thumburl && info?.descriptionurl &&
-          /^https?:\/\//i.test(info.thumburl) &&
-          !seen.has(page.pageid);
-      })
-      .map(page => {
-        seen.add(page.pageid);
-        const title = (page.title || "").replace(/^File:/i, "");
-        const normalizedTitle = title.toLowerCase().replace(/[^a-z0-9]+/g, " ");
-        const scientificTokens = scientificName.toLowerCase().split(/[^a-z0-9]+/).filter(token => token.length > 2);
-        const commonTokens = commonName.toLowerCase().split(/[^a-z0-9]+/).filter(token => token.length > 2);
-        const scientificMatches = scientificTokens.filter(token => normalizedTitle.includes(token)).length;
-        const commonMatches = commonTokens.filter(token => normalizedTitle.includes(token)).length;
-        return { page, score: scientificMatches * 3 + commonMatches };
-      })
-      .sort((a, b) => b.score - a.score);
-
+    const candidates = Object.values(data.query?.pages ?? {}).filter(page => {
+      const info = page.imageinfo?.[0];
+      return info?.thumburl && info?.descriptionurl && /^https?:\\/\\//i.test(info.thumburl) && !seen.has(page.pageid);
+    }).map(page => {
+      seen.add(page.pageid);
+      const info = page.imageinfo[0];
+      const metadata = info.extmetadata || {};
+      const title = (page.title || "").replace(/^File:/i, "").toLowerCase().replace(/[^a-z0-9]+/g, " ");
+      const description = [metadata.ImageDescription?.value, metadata.ObjectName?.value].filter(Boolean).join(" ").replace(/<[^>]*>/g, " ").toLowerCase();
+      const searchable = title + " " + description;
+      const matches = tokens.filter(token => searchable.includes(token));
+      const valid = matches.length === tokens.length;
+      const titleMatches = tokens.filter(token => title.includes(token)).length;
+      return { page, valid, score: valid ? 100 + titleMatches * 10 : 0 };
+    }).filter(item => item.valid).sort((a, b) => b.score - a.score);
     const best = candidates[0]?.page;
     if (!best) continue;
     const info = best.imageinfo[0];
     const metadataText = value => {
       if (!value) return "";
       const parsed = new DOMParser().parseFromString(value, "text/html");
-      return (parsed.body.textContent || "").replace(/\s+/g, " ").trim();
+      return (parsed.body.textContent || "").replace(/\\s+/g, " ").trim();
     };
-
     return {
-      url: info.thumburl,
-      sourceUrl: info.descriptionurl,
+      url: info.thumburl, sourceUrl: info.descriptionurl,
       title: (best.title || "").replace(/^File:/i, ""),
       license: metadataText(info.extmetadata?.LicenseShortName?.value) || "See source page",
       creator: metadataText(info.extmetadata?.Artist?.value || info.extmetadata?.Credit?.value) || "Wikimedia Commons contributor"
@@ -103,7 +86,6 @@ export async function searchCommonsImage(plant) {
   }
   return null;
 }
-
 
 /** Search GBIF's global taxonomic backbone, resolving known Tamil/English crop names first. */
 export async function searchGlobalPlantSpecies(term, offset = 0, limit = 24) {
