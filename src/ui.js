@@ -574,7 +574,7 @@ function renderPlantKnowledge(data) {
           image.addEventListener("error", () => image.remove(), { once: true });
           body.append(image);
         }
-        if (stage.source_id && stage.image_source_url) {
+        if (stage.source_id && /^https?:\/\//i.test(stage.image_source_url || "")) {
           const source = document.createElement("a");
           source.href = stage.image_source_url;
           source.target = "_blank";
