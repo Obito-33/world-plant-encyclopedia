@@ -227,12 +227,15 @@ export async function fetchGlobalPlantDetails(key) {
     }
   };
 
-  const [taxon, vernacularNames, descriptions, distributions, profiles] = await Promise.all([
+  const [taxon, vernacularNames, descriptions, distributions, profiles, synonyms, media, threat] = await Promise.all([
     getJson(`${base}?language=en`),
     optionalList("vernacularNames"),
     optionalList("descriptions"),
     optionalList("distributions"),
-    optionalList("speciesProfiles")
+    optionalList("speciesProfiles"),
+    optionalList("synonyms"),
+    optionalList("media"),
+    getJson(`${base}/iucnRedListCategory`).catch(() => null)
   ]);
 
   const englishDescription = descriptions.find(item =>
@@ -269,7 +272,25 @@ export async function fetchGlobalPlantDetails(key) {
     description: englishDescription?.description || "",
     descriptionSource: englishDescription?.source || "",
     recordedPlaces,
-    habitats
+    habitats,
+    synonyms: synonyms
+      .filter(item => item.scientificName || item.canonicalName)
+      .slice(0, 20)
+      .map(item => ({
+        name: item.scientificName || item.canonicalName,
+        status: item.taxonomicStatus || "Synonym"
+      })),
+    media: media
+      .filter(item => item.type === "StillImage" && item.identifier && /^https?:\\/\\//i.test(item.identifier))
+      .slice(0, 8)
+      .map(item => ({
+        url: item.identifier,
+        title: item.title || "Species image",
+        creator: item.creator || "",
+        license: item.license || "",
+        source: item.references || ""
+      })),
+    threatStatus: threat?.category?.code || threat?.category || threat?.iucnRedListCategory || ""
   };
 }
 
