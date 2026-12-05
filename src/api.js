@@ -109,7 +109,7 @@ export async function searchGlobalPlantSpecies(term, offset = 0, limit = 24) {
 
   // Resolve exact binomials and known common names through GBIF's backbone.
   // GBIF reports a matched synonym separately and supplies acceptedUsageKey.
-  const matchName = resolved.scientific || (/^[A-Z][a-z-]+\\s+[a-z-]+(?:\\s+[×x][a-z-]+)?$/.test(term.trim()) ? term.trim() : "");
+  const matchName = resolved.scientific || (/^[A-Z][a-z-]+\s+[a-z-]+(?:\s+[×x][a-z-]+)?$/.test(term.trim()) ? term.trim() : "");
   if (matchName && offset === 0) {
     try {
       const matchQuery = new URLSearchParams({ name: matchName, strict: "true", kingdom: "Plantae" });
