@@ -115,41 +115,96 @@ export async function searchGlobalPlantSpecies(term, offset = 0, limit = 24) {
     limit: String(limit),
     offset: String(offset)
   });
+
   const response = await fetchWithTimeout(`https://api.gbif.org/v1/species/search?${query}`);
   if (!response.ok) {
     if (response.status === 429) throw new Error("GBIF is receiving many requests. Please wait a moment and try again.");
     throw new Error(`Global species service returned ${response.status}`);
   }
   const data = await response.json();
-  const results = (data.results || [])
-    .filter(item => item.kingdom === "Plantae" && item.rank === "SPECIES" && item.taxonomicStatus === "ACCEPTED")
-    .map(item => {
-      const names = getBilingualPlantNames(item.scientificName || item.canonicalName);
-      const englishName = names.en || item.vernacularName || item.canonicalName || item.scientificName;
-      const tamilName = names.ta || "";
-      return {
-        id: `gbif-${item.key}`,
-        gbifKey: item.key,
-        name: englishName,
-        tamil_name: tamilName,
-        scientific_name: item.scientificName || item.canonicalName,
-        family: item.family || "",
-        genus: item.genus || "",
-        kingdom: item.kingdom || "Plantae",
-        category: names.en ? "Food / crop plant" : "Global species",
-        country: "",
-        habitat: "",
-        description: tamilName
-          ? `${englishName} (${tamilName}) — accepted plant species in the global taxonomic index.`
-          : "Accepted plant species in the global taxonomic index.",
-        medicinal_uses: "",
-        lifespan: "",
-        image_url: "",
-        translations: {},
-        gbifUrl: `https://www.gbif.org/species/${item.key}`
-      };
-    });
-  return { results, count: data.count || 0, offset: data.offset || offset, limit: data.limit || limit, matchedNames: resolved };
+  let exactTaxon = null;
+
+  // For known common names, ask GBIF's strict matcher for the intended taxon.
+  // This prevents a hybrid taxon from appearing before the ordinary crop species.
+  if (resolved.scientific && offset === 0) {
+    try {
+      const matchQuery = new URLSearchParams({
+        name: resolved.scientific,
+        strict: "true",
+        kingdom: "Plantae"
+      });
+      const matchResponse = await fetchWithTimeout(`https://api.gbif.org/v1/species/match?${matchQuery}`);
+      if (matchResponse.ok) {
+        const match = await matchResponse.json();
+        if (
+          match.kingdom === "Plantae" &&
+          match.rank === "SPECIES" &&
+          match.taxonomicStatus === "ACCEPTED" &&
+          match.usageKey
+        ) {
+          exactTaxon = {
+            key: match.usageKey,
+            scientificName: match.scientificName || resolved.scientific,
+            canonicalName: match.canonicalName || resolved.scientific,
+            kingdom: match.kingdom,
+            rank: match.rank,
+            taxonomicStatus: match.taxonomicStatus,
+            family: match.family,
+            genus: match.genus
+          };
+        }
+      }
+    } catch (error) {
+      console.warn("Strict GBIF name match unavailable; using search results:", error);
+    }
+  }
+
+  const accepted = (data.results || []).filter(item =>
+    item.kingdom === "Plantae" &&
+    item.rank === "SPECIES" &&
+    item.taxonomicStatus === "ACCEPTED"
+  );
+  const combined = exactTaxon
+    ? [exactTaxon, ...accepted.filter(item => item.key !== exactTaxon.key)]
+    : accepted;
+
+  const results = combined.map(item => {
+    const names = getBilingualPlantNames(item.canonicalName || item.scientificName);
+    const englishName = names.en || item.vernacularName || item.canonicalName || item.scientificName;
+    const tamilName = names.ta || "";
+    const scientificName = item.scientificName || item.canonicalName;
+    const isHybrid = /[×✕]/.test(scientificName || "");
+    return {
+      id: `gbif-${item.key}`,
+      gbifKey: item.key,
+      name: englishName,
+      tamil_name: tamilName,
+      scientific_name: scientificName,
+      family: item.family || "",
+      genus: item.genus || "",
+      kingdom: item.kingdom || "Plantae",
+      category: isHybrid ? "Hybrid species" : names.en ? "Food / crop plant" : "Global species",
+      isPreferredMatch: Boolean(exactTaxon && item.key === exactTaxon.key),
+      country: "",
+      habitat: "",
+      description: tamilName
+        ? `${englishName} (${tamilName}) — accepted plant species in the global taxonomic index.`
+        : "Accepted plant species in the global taxonomic index.",
+      medicinal_uses: "",
+      lifespan: "",
+      image_url: "",
+      translations: {},
+      gbifUrl: `https://www.gbif.org/species/${item.key}`
+    };
+  });
+
+  return {
+    results,
+    count: Math.max(data.count || 0, results.length),
+    offset: data.offset || offset,
+    limit: data.limit || limit,
+    matchedNames: resolved
+  };
 }
 
 /** Fetch detailed taxonomy and descriptive data for a GBIF backbone taxon. */
