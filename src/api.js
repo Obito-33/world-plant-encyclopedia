@@ -246,7 +246,13 @@ export async function fetchGlobalPlantDetails(key) {
 
   const commonNames = [...new Set(
     vernacularNames.map(item => item.vernacularName).filter(Boolean)
-  )].slice(0, 12);
+  )].slice(0, 20);
+  const tamilNames = [...new Set(vernacularNames
+    .filter(item => /^ta(?:-|$)/i.test(item.language || ""))
+    .map(item => item.vernacularName).filter(Boolean))].slice(0, 12);
+  const englishNames = [...new Set(vernacularNames
+    .filter(item => /^en(?:-|$)/i.test(item.language || ""))
+    .map(item => item.vernacularName).filter(Boolean))].slice(0, 12);
 
   const recordedPlaces = [...new Set(
     distributions.map(item => item.locality).filter(Boolean)
@@ -270,6 +276,8 @@ export async function fetchGlobalPlantDetails(key) {
       authorship: taxon.authorship
     },
     commonNames,
+    tamilNames,
+    englishNames,
     description: englishDescription?.description || "",
     descriptionSource: englishDescription?.source || "",
     recordedPlaces,
