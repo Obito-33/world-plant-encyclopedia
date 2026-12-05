@@ -194,6 +194,62 @@ export function openPlantDialog(plant, imageElement) {
       });
       $("#detailFacts").replaceChildren(factsFragment);
 
+      const knowledge = $("#detailKnowledge");
+      const appendInfoSection = (heading, content) => {
+        const section = document.createElement("section");
+        section.className = "detail-section knowledge-section";
+        const title = document.createElement("h3");
+        title.textContent = heading;
+        section.append(title);
+        if (content instanceof Node) section.append(content);
+        else {
+          const paragraph = document.createElement("p");
+          paragraph.textContent = content || "No verified information is currently recorded for this species.";
+          section.append(paragraph);
+        }
+        knowledge.append(section);
+      };
+
+      if (details.synonyms?.length) {
+        const list = document.createElement("ul");
+        details.synonyms.forEach(item => {
+          const li = document.createElement("li");
+          li.textContent = `${item.name} — ${item.status}`;
+          list.append(li);
+        });
+        appendInfoSection("Scientific synonyms & names", list);
+      } else {
+        appendInfoSection("Scientific synonyms & names", "No synonyms are listed in this GBIF taxonomic record.");
+      }
+
+      appendInfoSection("Conservation status", details.threatStatus
+        ? `IUCN category recorded by GBIF: ${details.threatStatus}. Check the linked source for assessment details.`
+        : "No IUCN category is recorded in this GBIF taxonomic record.");
+
+      const mediaList = document.createElement("div");
+      mediaList.className = "species-media-grid";
+      (details.media || []).forEach(item => {
+        const figure = document.createElement("figure");
+        const image = document.createElement("img");
+        image.src = item.url;
+        image.alt = item.title;
+        image.loading = "lazy";
+        image.referrerPolicy = "no-referrer";
+        const caption = document.createElement("figcaption");
+        caption.textContent = [item.title, item.creator, item.license].filter(Boolean).join(" · ");
+        figure.append(image, caption);
+        if (item.source && /^https?:\\/\\//i.test(item.source)) {
+          const link = document.createElement("a");
+          link.href = item.source;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "Image source ↗";
+          figure.append(link);
+        }
+        mediaList.append(figure);
+      });
+      appendInfoSection("Species images & credits", mediaList.children.length ? mediaList : "No species-specific image is currently attached to this GBIF record.");
+
       const source = $("#detailSource");
       if (details.descriptionSource) {
         const note = document.createElement("p");
