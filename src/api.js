@@ -1,4 +1,5 @@
 import { CONFIG, SELECTED_PLANT_FIELDS } from "./config.js";
+import { resolvePlantSearch, getBilingualPlantNames } from "./plant-names.js";
 
 async function fetchWithTimeout(url, options = {}) {
   const controller = new AbortController();
@@ -104,10 +105,11 @@ export async function searchCommonsImage(plant) {
 }
 
 
-/** Search GBIF's global taxonomic backbone for accepted plant species. */
+/** Search GBIF's global taxonomic backbone, resolving known Tamil/English crop names first. */
 export async function searchGlobalPlantSpecies(term, offset = 0, limit = 24) {
+  const resolved = resolvePlantSearch(term);
   const query = new URLSearchParams({
-    q: term,
+    q: resolved.query,
     rank: "SPECIES",
     highertaxon_key: "6",
     limit: String(limit),
@@ -121,27 +123,34 @@ export async function searchGlobalPlantSpecies(term, offset = 0, limit = 24) {
   const data = await response.json();
   const results = (data.results || [])
     .filter(item => item.kingdom === "Plantae" && item.rank === "SPECIES" && item.taxonomicStatus === "ACCEPTED")
-    .map(item => ({
-      id: `gbif-${item.key}`,
-      gbifKey: item.key,
-      name: item.vernacularName || item.canonicalName || item.scientificName,
-      scientific_name: item.scientificName || item.canonicalName,
-      family: item.family || "",
-      genus: item.genus || "",
-      kingdom: item.kingdom || "Plantae",
-      category: "Global species",
-      country: "",
-      habitat: "",
-      description: "Accepted plant species in the GBIF taxonomic backbone.",
-      medicinal_uses: "",
-      lifespan: "",
-      image_url: "",
-      translations: {},
-      gbifUrl: `https://www.gbif.org/species/${item.key}`
-    }));
-  return { results, count: data.count || 0, offset: data.offset || offset, limit: data.limit || limit };
+    .map(item => {
+      const names = getBilingualPlantNames(item.scientificName || item.canonicalName);
+      const englishName = names.en || item.vernacularName || item.canonicalName || item.scientificName;
+      const tamilName = names.ta || "";
+      return {
+        id: `gbif-${item.key}`,
+        gbifKey: item.key,
+        name: englishName,
+        tamil_name: tamilName,
+        scientific_name: item.scientificName || item.canonicalName,
+        family: item.family || "",
+        genus: item.genus || "",
+        kingdom: item.kingdom || "Plantae",
+        category: names.en ? "Food / crop plant" : "Global species",
+        country: "",
+        habitat: "",
+        description: tamilName
+          ? `${englishName} (${tamilName}) — accepted plant species in the global taxonomic index.`
+          : "Accepted plant species in the global taxonomic index.",
+        medicinal_uses: "",
+        lifespan: "",
+        image_url: "",
+        translations: {},
+        gbifUrl: `https://www.gbif.org/species/${item.key}`
+      };
+    });
+  return { results, count: data.count || 0, offset: data.offset || offset, limit: data.limit || limit, matchedNames: resolved };
 }
-
 
 /** Fetch detailed taxonomy and descriptive data for a GBIF backbone taxon. */
 export async function fetchGlobalPlantDetails(key) {
