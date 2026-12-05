@@ -4,6 +4,7 @@ import { fetchGlobalPlantDetails, fetchPlantKnowledge, fetchPublishedPlantKnowle
 
 const $ = (selector, root = document) => root.querySelector(selector);
 let detailRequestId = 0;
+let activeDialogSelection = null;
 
 export function createPlantCard(plant, onSelect) {
   const card = document.createElement("article");
@@ -80,6 +81,7 @@ export function setConnectionStatus(message, state = "info") {
 }
 
 export function openPlantDialog(plant, imageElement) {
+  activeDialogSelection = { plant, imageElement };
   const modal = $("#plantModal");
   const requestId = ++detailRequestId;
   const translation = plant.translations?.[$("#language").value] || {};
@@ -141,8 +143,16 @@ export function openPlantDialog(plant, imageElement) {
     imageCredit.textContent = "Image supplied by the curated profile; source attribution is not recorded here.";
   }
   imageCredit.hidden = false;
-  $("#detailCategory").textContent = plant.category || "Plant";
-  $("#detailName").textContent = [translation.name || plant.name || "Unnamed plant", plant.tamil_name].filter(Boolean).join(" · ");
+  $("#detailCategory").textContent = plant.category || (language === "ta" ? "தாவரம்" : "Plant");
+  const profileHeadings = language === "ta"
+    ? { "#detailCommonNamesSection h3": "பொதுப் பெயர்கள்", "#detailAbout": "இந்தத் தாவரத்தைப் பற்றி", "#detailUses": "பாரம்பரிய / மருத்துவப் பயன்பாடுகள்", "#detailTranslations": "மொழிபெயர்ப்புகள்", "#detailSource h3": "ஆதாரங்கள் மற்றும் மேற்கோள்கள்" }
+    : { "#detailCommonNamesSection h3": "Common names", "#detailAbout": "About this plant", "#detailUses": "Medicinal uses", "#detailTranslations": "Translations", "#detailSource h3": "Sources & references" };
+  for (const [selector, text] of Object.entries(profileHeadings)) {
+    const heading = $(selector);
+    if (heading?.tagName === "H3") heading.textContent = text;
+    else if (heading) heading.closest(".detail-section")?.querySelector("h3")?.replaceChildren(document.createTextNode(text));
+  }
+  $("#detailName").textContent = (language === "ta" ? [plant.tamil_name || translation.name || plant.name, plant.name] : [translation.name || plant.name, plant.tamil_name]).filter(Boolean).join(" · ") || "Unnamed plant";
   $("#detailScientific").textContent = plant.scientific_name || "";
   $("#detailDescription").textContent = translation.description || plant.description || "Research pending: no species-specific description is available in this curated profile.";
   $("#detailAbout").textContent = translation.about || plant.description || "Research pending: no species-specific description is available in this curated profile.";
@@ -707,9 +717,15 @@ function renderPlantKnowledge(data) {
   }
 }
 
+export function refreshOpenPlantDialog() {
+  if (!activeDialogSelection || !$("#plantModal")?.classList.contains("open")) return;
+  openPlantDialog(activeDialogSelection.plant, activeDialogSelection.imageElement);
+}
+
 export function closePlantDialog() {
   const modal = $("#plantModal");
   detailRequestId += 1;
+  activeDialogSelection = null;
   modal.classList.remove("open");
   modal.setAttribute("aria-hidden", "true");
   document.body.classList.remove("modal-open");
