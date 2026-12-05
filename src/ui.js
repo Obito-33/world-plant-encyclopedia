@@ -95,6 +95,7 @@ export function openPlantDialog(plant, imageElement) {
   $("#detailUses").closest(".detail-section").hidden = Boolean(plant.gbifKey);
   $("#detailTranslations").closest(".detail-section").hidden = Boolean(plant.gbifKey);
   $("#detailUses").textContent = translation.medicinal_uses || plant.medicinal_uses || "Not available yet.";
+  $("#detailGlobalKnowledge").replaceChildren();
 
   const facts = [
     ["Family", plant.family], ["Origin / Country", plant.country],
@@ -238,7 +239,7 @@ export function openPlantDialog(plant, imageElement) {
         const caption = document.createElement("figcaption");
         caption.textContent = [item.title, item.creator, item.license].filter(Boolean).join(" · ");
         figure.append(image, caption);
-        if (item.source && /^https?:\\/\\//i.test(item.source)) {
+        if (item.source && /^https?:\/\//i.test(item.source)) {
           const link = document.createElement("a");
           link.href = item.source;
           link.target = "_blank";
