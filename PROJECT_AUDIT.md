@@ -1,0 +1,56 @@
+# Project Audit
+
+Audit date: 2026-12-05  
+Repository: [Obito-33/world-plant-encyclopedia](https://github.com/Obito-33/world-plant-encyclopedia)  
+Starting revision: `02b5388854e3e0113968d203009860d30f3bf1a1`
+
+## A. Completed
+
+### Implemented in the repository
+
+- Static HTML, CSS, and modular JavaScript ES modules are used; there is no framework build step.
+- The curated plant collection is loaded from Supabase with a published-only filter.
+- The UI has local collection search, category filters, a global GBIF species search, pagination controls, and a plant details dialog.
+- GBIF helpers request accepted Plantae species, taxon details, vernacular names, synonyms, distributions, profiles, references, media, and IUCN category where available.
+- Exact English/Tamil crop-name mappings can resolve to scientific names. The current mapping contains 34 entries.
+- Image lookup prefers GBIF taxon media and can fall back to Wikimedia Commons. The UI records source, creator, and licence when the provider supplies them.
+- Curated knowledge migrations define sources, uses, preparations, cultivation, anatomy, and life-cycle tables with published-read and admin-write RLS policies.
+- The UI uses DOM construction and `textContent` for plant and provider text in the inspected rendering paths.
+
+### Verified during this audit
+
+- The live site served its page structure, but JavaScript startup failed at `src/ui.js`; the collection stayed at “Connecting to the botanical collection…”.
+- The error was an unmatched closing parenthesis in the empty knowledge-section text assignment. It is fixed on `main` in commit `9e127db`.
+- After the fix, all eight JavaScript modules in `src/` parsed successfully as ES modules using Node's `vm.SourceTextModule`.
+- Runtime data loading, search, enrichment, profile dialogs, and console health still require a fresh browser check after GitHub Pages publishes the fix.
+
+## B. Partially completed
+
+- Global search is dynamic against GBIF rather than a local full catalogue, but it only displays accepted species rank records. Broad scientific coverage therefore depends on GBIF search behavior and service availability.
+- Tamil support includes a 34-entry local crop/common-name mapping and some GBIF vernacular-name display. Most page navigation, form labels, knowledge headings, safety guidance, and profile copy remain English.
+- Profile sections cover taxonomy and a broad framework for anatomy, life cycle, uses, food preparation, cultivation, ecology, distribution, conservation, safety, economic importance, images, and sources. Much of this is general guidance rather than verified species-specific information.
+- Some fields now explicitly say research is pending when curated descriptions, uses, or translations are absent. Database-driven empty states and language coverage have not been audited against live rows.
+- The admin flow supports sign-in, permission checking, and password recovery only. It has no plant editor, publishing controls, source review workflow, or research approval interface.
+- The SQL includes five starter anatomy profiles (Aloe Vera, Lotus, Neem, Rose, and Tulsi). New rows created by the seed use `reviewed = false`; existing database values and actual row counts were not available for inspection.
+- Life-cycle stages are backfilled from anatomy JSON with `reviewed = false` for new rows; existing rows are left untouched by the conflict clause.
+
+## C. Missing or not verified
+
+- Live Supabase schema, row counts, RLS state, and reviewed flags. The repository does not include the base `plants` table migration or a definition of `public.is_plant_admin()`, although later migrations and authentication depend on them.
+- End-to-end automated tests, a syntax-check command, CI workflow, and an automated deployment check.
+- Complete English/Tamil localization and reliable language switching across the currently open profile.
+- Admin CRUD and data review workflows.
+- A background enrichment pipeline with fact-level provenance, confidence, duplicate handling, and review-safe updates.
+- Measured numbers for published plants, verified profiles, translated profiles, or source coverage.
+
+## D. Bugs and risks
+
+1. **Fixed on main:** the unmatched `)` in `src/ui.js` prevented all modules that import it from loading. The published site was observed in this failed state before the fix. Syntax parsing passes now; live deployment and runtime behavior have not yet been confirmed.
+2. **Migration dependency:** `20261204_plant_anatomy_lifecycle.sql` references `public.plant_sources`, while `20261204_plant_knowledge_library.sql` creates it. In filename order, anatomy comes first and a fresh migration run can fail.
+3. **Undeclared database prerequisites:** migrations assume `public.plants` and `public.is_plant_admin()` exist. No migration in this repository creates them.
+4. **Session expiry:** the admin access token is stored in `sessionStorage` with an expiry timestamp, but the client has no refresh-token flow. The UI clears expired sessions on page load.
+5. **Search coverage:** the local Tamil/common-name resolver is finite (34 mappings); arbitrary Tamil names and spelling variants are not guaranteed to resolve. Synonym search behavior depends on GBIF's search response and has not been verified end to end.
+
+## E. Highest-priority next action
+
+Verify the live site after the Pages deployment for the UI fix, then inspect the actual Supabase schema and migration history before changing database migrations. The database inspection is necessary to avoid duplicating or weakening existing tables and RLS policies.
