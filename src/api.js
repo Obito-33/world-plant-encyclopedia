@@ -272,6 +272,24 @@ export async function fetchGlobalPlantDetails(key) {
 }
 
 
+/** Match a global GBIF taxon to an existing curated plant profile by exact scientific name. */
+export async function fetchPublishedPlantKnowledgeByScientificName(scientificName) {
+  const name = (scientificName || "").trim();
+  if (!name) return null;
+  const query = new URLSearchParams({
+    select: "id,scientific_name",
+    scientific_name: `eq.${name}`,
+    is_published: "eq.true",
+    limit: "1"
+  });
+  const headers = { apikey: CONFIG.supabaseKey, Authorization: `Bearer ${CONFIG.supabaseKey}` };
+  const response = await fetchWithTimeout(`${CONFIG.plantsEndpoint}?${query}`, { headers });
+  if (!response.ok) throw new Error(`Unable to match curated plant profile (${response.status})`);
+  const matches = await response.json();
+  if (!matches.length) return null;
+  return fetchPlantKnowledge(matches[0].id);
+}
+
 /** Load reviewed knowledge records attached to a published plant. */
 export async function fetchPlantKnowledge(plantId) {
   const tables = ["plant_uses", "plant_preparations", "plant_cultivation", "plant_anatomy", "plant_life_cycle_stages", "plant_sources"];
