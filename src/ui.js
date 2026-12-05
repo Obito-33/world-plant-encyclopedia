@@ -35,7 +35,7 @@ export function createPlantCard(plant, onSelect) {
   title.textContent = plant.name || "Unnamed plant";
 
   const description = document.createElement("p");
-  description.textContent = plant.description || "Plant information will be added soon.";
+  description.textContent = plant.description || "Open this profile to view the information and sources currently available.";
 
   const scientific = document.createElement("p");
   scientific.className = "scientific";
