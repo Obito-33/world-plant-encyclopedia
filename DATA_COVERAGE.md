@@ -16,7 +16,7 @@ This report separates source-code inventory from live database coverage. The con
 | Uses, preparations, and cultivation rows | Not measured | Table schemas exist in migrations; live contents were not accessible. |
 | Safety fact coverage | Not measured | Safety notes exist on uses and preparations; no dedicated safety table or live counts were verified. |
 | Source/reference coverage | Not measured | A `plant_sources` table and GBIF reference display path exist; live record counts and completeness are unknown. |
-| Images with creator/licence attribution | Not measured | Source filter and mocked attribution behavior passed; current live coverage and correctness remain unverified. |
+| Images with creator/licence attribution | Not measured | Taxon-linked GBIF still-image selection and a mocked broken-image → Commons retry with attribution passed. Live image coverage, rendering, identification accuracy, and licence correctness remain unmeasured. |
 | English/Tamil translated profiles | Not measured | Static name mapping has 35 entries, but profile translation completeness depends on live `translations` data. |
 
 ## Measurement needed
