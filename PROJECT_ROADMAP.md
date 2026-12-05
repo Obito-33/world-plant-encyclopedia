@@ -2,7 +2,7 @@
 
 ## Stage 0 — Restore and verify production startup
 
-**Status:** Startup and core runtime previously verified live. Recent source work adds synonym resolution, Tamil language-code handling, taxon-linked still-image selection, image attribution, and a Commons retry when the chosen image fails. Mocked card-image retry passed with attribution; the detail dialog now has the same retry path. Pages deployment and rendered live images still need verification.
+**Status:** Startup and core runtime were verified live before the latest source changes. Current `main` has eight modules parsing with relative imports resolved. Search request races and mixed-language lifecycle results were fixed; profile language changes preserve the selected plant and label language fallback. Card and dialog images retry Commons with attribution. Latest deployment, live image rendering, and end-to-end behavior remain unverified; no Actions push checks were recorded.
 
 - Confirm the GitHub Pages deployment includes the fixed `src/ui.js`.
 - Confirm `initialise()` runs, the Supabase query succeeds, and published cards render.
@@ -11,17 +11,18 @@
 - Verify GBIF taxon-linked image selection, Commons retry after a broken card or dialog image, image-credit links, and the unavailable-image state on live profiles.
 - Exercise English, Tamil, scientific-name GBIF searches, pagination, profile opening, and enrichment.
 - Capture console and failed network requests.
-- Add a lightweight automated syntax check and a browser smoke test after confirming the GitHub Pages workflow and preferred test runner.
+- Add a repeatable static check and browser smoke test; no workflow/test harness was found in the inspected source paths.
 
 **Dependency:** Pages deployment of the current main revision.
 
 ## Stage 1 — Database and migration audit
 
-**Status:** Static migration review completed; live database schema/history unavailable.
+**Status:** Static migration review completed; live database schema/history unavailable. Anatomy references `plant_sources`, but the anatomy filename sorts before the migration that creates that table. The starter anatomy seed names sources without inserting those source records.
 
 - Obtain a read-only schema and row-count snapshot for `plants`, `plant_admins` (if present), `plant_sources`, uses, preparations, cultivation, anatomy, and life-cycle tables.
 - Inspect policies, grants, functions, triggers, migration history, and reviewed flags.
 - Document exact prerequisites and execution order.
+- Resolve migration ordering and source seeding only after checking live migration history; never rename or replay an already-applied migration blindly.
 - Prepare a forward-only migration that resolves dependency order without changing existing access semantics.
 - Run it against a disposable Supabase project or restored schema before production.
 
@@ -29,8 +30,9 @@
 
 ## Stage 2 — Search reliability and coverage
 
-- Add tested matching for accepted names, synonyms, hybrids, common names, Tamil aliases, and spelling variants.
-- Deduplicate results across pages and make loading/error states resilient to repeated submissions.
+- Migrate the legacy GBIF Species API integration toward the documented Taxon API.
+- Add tested matching for accepted names, synonyms, infraspecific taxa, hybrids, cultivars, common names, Tamil aliases, and spelling variants; keep taxonomic rank/status explicit.
+- Deduplicate results across pages and make loading/error states resilient to repeated submissions. A request counter now protects against stale responses; add runtime coverage.
 - Measure API behavior and rate limits for common search classes.
 - Audit actual GBIF and Commons images for taxon match, attribution, licence, and chart/figure false positives.
 - Add filters for botanical group and useful taxonomic ranks while keeping broad coverage.
@@ -42,7 +44,7 @@
 
 - Localize navigation, categories, forms, profile headings, status and safety copy.
 - Preserve search term and selected plant when switching languages.
-- Show a clear unavailable-translation state without inventing translations.
+- Show a clear unavailable-translation state without inventing translations. The profile can now preserve the selected plant and label source-language fallback; the page and most profile text still need localization.
 - Have Tamil scientific terminology reviewed by a qualified source.
 
 ## Stage 4 — Admin and research review
