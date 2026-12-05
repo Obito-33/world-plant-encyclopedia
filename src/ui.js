@@ -86,11 +86,11 @@ export function openPlantDialog(plant, imageElement) {
   $("#detailImage").src = imageElement?.src || plant.image_url || CONFIG.fallbackImage;
   $("#detailImage").alt = plant.name || "Plant";
   $("#detailCategory").textContent = plant.category || "Plant";
-  $("#detailName").textContent = translation.name || plant.name || "Unnamed plant";
+  $("#detailName").textContent = [translation.name || plant.name || "Unnamed plant", plant.tamil_name].filter(Boolean).join(" · ");
   $("#detailScientific").textContent = plant.scientific_name || "";
   $("#detailDescription").textContent = translation.description || plant.description || "Information will be added soon.";
   $("#detailAbout").textContent = translation.about || plant.description || "Information will be added soon.";
-  $("#detailCommonNames").textContent = "Loading common names…";
+  $("#detailCommonNames").textContent = plant.tamil_name ? `தமிழ்: ${plant.tamil_name}` : "Loading common names…";
   $("#detailCommonNamesSection").hidden = !plant.gbifKey;
   $("#detailUses").closest(".detail-section").hidden = Boolean(plant.gbifKey);
   $("#detailTranslations").closest(".detail-section").hidden = Boolean(plant.gbifKey);
