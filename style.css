@@ -199,6 +199,10 @@
 .knowledge-entry p{margin:.25rem 0;color:var(--muted);font-size:.82rem;line-height:1.8;overflow-wrap:anywhere}
 .knowledge-entry p:first-child{color:var(--forest);font-weight:700}
 .knowledge-entry small,.knowledge-status{color:var(--muted);font-size:.75rem}
+.knowledge-review,.knowledge-source-note{display:block;margin-top:.45rem;font-size:.7rem}
+.knowledge-review--pending{color:#875c28}
+.knowledge-review--reviewed{color:#32613f}
+.knowledge-entry>a,.knowledge-section>a{display:inline-block;margin-top:.35rem;color:var(--moss);font-size:.72rem;font-weight:700;overflow-wrap:anywhere}
 
 
 /* Botanical life-cycle timeline */
