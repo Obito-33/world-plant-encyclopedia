@@ -53,7 +53,6 @@ export async function searchCommonsImage(plant) {
   ];
   const seen = new Set();
   const tokens = scientificName.toLowerCase().split(/[^a-z0-9]+/).filter(token => token.length > 2 && token !== "hybrid");
-  if (tokens.length < 2) return null;
   for (const term of searchTerms) {
     const query = new URLSearchParams({
       action: "query", format: "json", generator: "search", gsrsearch: term,
@@ -91,7 +90,8 @@ export async function searchCommonsImage(plant) {
       url: info.thumburl, sourceUrl: info.descriptionurl,
       title: (best.title || "").replace(/^File:/i, ""),
       license: metadataText(info.extmetadata?.LicenseShortName?.value) || "See source page",
-      creator: metadataText(info.extmetadata?.Artist?.value || info.extmetadata?.Credit?.value) || "Wikimedia Commons contributor"
+      creator: metadataText(info.extmetadata?.Artist?.value || info.extmetadata?.Credit?.value) || "Wikimedia Commons contributor",
+      matchType: tokens.length === 1 ? "genus-matched" : "name-matched"
     };
   }
   return null;
