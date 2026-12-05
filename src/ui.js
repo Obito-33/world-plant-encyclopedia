@@ -258,6 +258,39 @@ export function openPlantDialog(plant, imageElement) {
       });
       appendInfoSection("Species images & credits", mediaList.children.length ? mediaList : "No species-specific image is currently attached to this GBIF record.");
 
+      const profiles = details.speciesProfiles || [];
+      const profileContent = document.createElement("div");
+      profiles.forEach(profile => {
+        [profile.description, profile.habitat, profile.lifeForm, profile.lifeFormDescription].filter(Boolean).forEach(value => {
+          const paragraph = document.createElement("p");
+          paragraph.textContent = value;
+          profileContent.append(paragraph);
+        });
+      });
+      appendInfoSection("Habitat, ecology & species profile", profileContent.children.length ? profileContent : "No species-profile description or habitat record is supplied by GBIF for this taxon.");
+
+      const referenceList = document.createElement("ul");
+      (details.references || []).forEach(reference => {
+        const item = document.createElement("li");
+        if (reference.url && /^https?:\/\//i.test(reference.url)) {
+          const link = document.createElement("a");
+          link.href = reference.url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = reference.citation || reference.url;
+          item.append(link);
+        } else {
+          item.textContent = reference.citation || reference.doi;
+        }
+        if (reference.doi) {
+          const doi = document.createElement("small");
+          doi.textContent = " DOI: " + reference.doi;
+          item.append(doi);
+        }
+        referenceList.append(item);
+      });
+      appendInfoSection("Taxonomic references", referenceList.children.length ? referenceList : "No reference list is attached to this GBIF taxon record.");
+
       const source = $("#detailSource");
       if (details.descriptionSource) {
         const note = document.createElement("p");
