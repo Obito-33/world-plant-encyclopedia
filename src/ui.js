@@ -1,6 +1,6 @@
 import { CONFIG } from "./config.js";
 import { resolvePlantImage } from "./images.js";
-import { fetchGlobalPlantDetails, fetchPlantKnowledge } from "./api.js";
+import { fetchGlobalPlantDetails, fetchPlantKnowledge, fetchPublishedPlantKnowledgeByScientificName } from "./api.js";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 let detailRequestId = 0;
@@ -151,6 +151,14 @@ export function openPlantDialog(plant, imageElement) {
   }
 
   if (plant.gbifKey) {
+    fetchPublishedPlantKnowledgeByScientificName(plant.scientific_name).then(data => {
+      if (requestId !== detailRequestId || !modal.classList.contains("open")) return;
+      renderPlantKnowledge(data || {});
+    }).catch(error => {
+      if (requestId !== detailRequestId) return;
+      renderPlantKnowledge({});
+      console.warn("Curated plant knowledge match unavailable:", error);
+    });
     fetchGlobalPlantDetails(plant.gbifKey).then(details => {
       if (requestId !== detailRequestId || !modal.classList.contains("open")) return;
       const names = details.commonNames;
@@ -229,8 +237,8 @@ function renderPlantKnowledge(data) {
   container.replaceChildren();
   const language = $("#language").value;
   const anatomyRecords = data.plant_anatomy || [];
-  const anatomy = anatomyRecords.find(item => !item.language_code || item.language_code === language) || anatomyRecords[0];
-  if (anatomy) {
+  const anatomy = anatomyRecords.find(item => !item.language_code || item.language_code === language) || anatomyRecords[0] || null;
+  {
     const section = document.createElement("section");
     section.className = "detail-section knowledge-section anatomy-section";
     const heading = document.createElement("h3");
@@ -238,14 +246,14 @@ function renderPlantKnowledge(data) {
     section.append(heading);
 
     const anatomyFields = [
-      ["Growth form", anatomy.growth_form],
-      ["Root system", anatomy.root_system],
-      ["Stem structure", anatomy.stem_structure],
-      ["Leaf structure", anatomy.leaf_structure],
-      ["Flower structure", anatomy.flower_structure],
-      ["Fruit & seed", anatomy.fruit_and_seed],
-      ["Life-cycle type", anatomy.life_cycle_type],
-      ["Biological notes", anatomy.biological_notes]
+      ["Growth form", anatomy?.growth_form],
+      ["Root system", anatomy?.root_system],
+      ["Stem structure", anatomy?.stem_structure],
+      ["Leaf structure", anatomy?.leaf_structure],
+      ["Flower structure", anatomy?.flower_structure],
+      ["Fruit & seed", anatomy?.fruit_and_seed],
+      ["Life-cycle type", anatomy?.life_cycle_type],
+      ["Biological notes", anatomy?.biological_notes]
     ];
     const grid = document.createElement("div");
     grid.className = "anatomy-grid";
@@ -264,7 +272,7 @@ function renderPlantKnowledge(data) {
     if (!grid.children.length) {
       const pending = document.createElement("p");
       pending.className = "knowledge-status";
-      pending.textContent = "Verified anatomy details are being researched for this plant.";
+      pending.textContent = "Not researched yet — verified anatomy details will appear here when sourced.";
       section.append(pending);
     }
 
@@ -325,7 +333,7 @@ function renderPlantKnowledge(data) {
         timeline.append(item);
       });
       section.append(cycleTitle, timeline);
-    } else if (Array.isArray(anatomy.life_cycle) && anatomy.life_cycle.length) {
+    } else if (Array.isArray(anatomy?.life_cycle) && anatomy.life_cycle.length) {
       const cycleTitle = document.createElement("h4");
       cycleTitle.className = "life-cycle-title";
       cycleTitle.textContent = language === "ta" ? "வாழ்க்கைச் சுழற்சி நிலைகள்" : "Life-cycle stages";
@@ -338,7 +346,7 @@ function renderPlantKnowledge(data) {
       });
       section.append(cycleTitle, list);
     }
-    if (anatomy.source_id) {
+    if (anatomy?.source_id) {
       const sourceNote = document.createElement("small");
       sourceNote.className = "anatomy-source-note";
       sourceNote.textContent = "Linked botanical reference";
