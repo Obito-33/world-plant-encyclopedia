@@ -323,8 +323,7 @@ export function openPlantDialog(plant, imageElement) {
       );
       if (anatomySection && lifeForms.length) {
         const note = anatomySection.querySelector(".knowledge-status");
-        if (note) note.textContent = "Recorded growth form: " + lifeForms.join("; ") +
-          ". Detailed organ anatomy and life-cycle stages still require species-specific sources.";
+        if (note) note.textContent = "Recorded growth form: " + lifeForms.join("; ") + ". General anatomy: roots typically anchor and absorb; stems support and transport; leaves commonly photosynthesise; reproductive structures and seeds vary by plant group. Exact anatomy and life-cycle details for this species need a dedicated botanical source.";
       }
       if (curated && details.references?.length) {
         const sourceSection = [...curated.querySelectorAll("section")].find(node =>
@@ -414,7 +413,7 @@ function renderPlantKnowledge(data) {
     if (!grid.children.length) {
       const pending = document.createElement("p");
       pending.className = "knowledge-status";
-      pending.textContent = "Not researched yet — verified anatomy details will appear here when sourced.";
+      pending.textContent = "General botanical anatomy: roots commonly anchor plants and absorb water and minerals; stems support the plant and transport materials; leaves commonly carry out photosynthesis and gas exchange; flowers or cones contain reproductive structures where present; fruits and seeds occur in seed plants. Plant life cycles differ among annuals, biennials, perennials, ferns, mosses and other groups. The recorded growth form for this taxon is shown separately; exact organ structures and life-cycle timing require a species-level reference.";
       section.append(pending);
     }
 
@@ -541,7 +540,7 @@ function renderPlantKnowledge(data) {
     section.append(title);
     if (!records.length) {
       const empty = document.createElement("p");
-      empty.textContent = "Not researched yet — verified, species-specific information will be added here with references."
+      empty.textContent = ({ "Uses & purposes": "General plant-use categories include food, fodder, materials, fibre, timber, ornamental horticulture, habitat support, soil protection and other ecosystem services. These are categories only, not confirmed uses of this particular species.", "Preparation & cooking": "Food use must be confirmed for the exact species and plant part. Some plants are poisonous or require specialised processing. Do not eat or prepare this plant based on a common name or general botanical information; no species-specific edible use is verified here.", "Cultivation & growing": "Cultivation is determined by species-specific needs: propagation method, sowing season, soil texture and pH, drainage, sunlight, water, temperature, climate, spacing, nutrition and harvest stage. These requirements vary greatly, so genus-level or general advice should not be treated as this species’ growing instructions.", "Sources & references": "The linked GBIF taxonomic record provides a starting point for accepted name, classification, synonyms, occurrence data and any references attached to the taxon. Anatomy, cultivation, uses, preparation and safety statements should each be supported by sources that directly discuss this species and topic." })[heading] || "No verified entry is currently available for this section.");
       section.append(empty);
     } else {
       records.filter(item => !item.language_code || item.language_code === language || language === "en")
@@ -583,7 +582,7 @@ function renderPlantKnowledge(data) {
     title.textContent = heading;
     const note = document.createElement("p");
     note.className = "knowledge-status";
-    note.textContent = `Not researched yet — ${guidance}`;
+    note.textContent = guidance;
     section.append(title, note);
     container.append(section);
   }
