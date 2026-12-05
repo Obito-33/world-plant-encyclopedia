@@ -181,7 +181,10 @@ async function loadGlobalSpecies({ append = false } = {}) {
   $("#loadMoreGlobal").disabled = true;
   try {
     const page = await searchGlobalPlantSpecies(term, state.globalOffset, 24);
-    state.globalResults = append ? [...state.globalResults, ...page.results] : page.results;
+    state.globalResults = [...new Map(
+      (append ? [...state.globalResults, ...page.results] : page.results)
+        .map(plant => [plant.id || plant.gbifKey || plant.scientific_name, plant])
+    ).values()];
     state.globalOffset = page.offset + page.limit;
     state.globalTotal = page.count;
     state.globalError = "";
