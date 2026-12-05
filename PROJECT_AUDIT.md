@@ -28,7 +28,7 @@ Starting revision: `02b5388854e3e0113968d203009860d30f3bf1a1`
 ## B. Partially completed
 
 - Global search is dynamic against GBIF rather than a local full catalogue, but it only displays accepted species rank records. Broad scientific coverage therefore depends on GBIF search behavior and service availability.
-- Tamil support includes a 34-entry local crop/common-name mapping and some GBIF vernacular-name display. Most page navigation, form labels, knowledge headings, safety guidance, and profile copy remain English.
+- Tamil support includes a 34-entry local crop/common-name mapping, Unicode input normalization, and GBIF vernacular-name search where indexed. Names absent from both local mappings and GBIF will not resolve. Most page navigation, form labels, knowledge headings, safety guidance, and profile copy remain English.
 - Profile sections cover taxonomy and a broad framework for anatomy, life cycle, uses, food preparation, cultivation, ecology, distribution, conservation, safety, economic importance, images, and sources. Much of this is general guidance rather than verified species-specific information.
 - Some fields now explicitly say research is pending when curated descriptions, uses, or translations are absent. Database-driven empty states and language coverage have not been audited against live rows.
 - The admin flow supports sign-in, permission checking, and password recovery only. It has no plant editor, publishing controls, source review workflow, or research approval interface. Curated records now display review status and linked source titles/URLs in code; that latest display change has not yet been checked on the live site.
@@ -51,7 +51,7 @@ Starting revision: `02b5388854e3e0113968d203009860d30f3bf1a1`
 3. **Migration dependency:** `20261204_plant_anatomy_lifecycle.sql` references `public.plant_sources`, while `20261204_plant_knowledge_library.sql` creates it. In filename order, anatomy comes first and a fresh migration run can fail.
 4. **Undeclared database prerequisites:** migrations assume `public.plants` and `public.is_plant_admin()` exist. No migration in this repository creates them.
 5. **Session expiry:** the admin access token is stored in `sessionStorage` with an expiry timestamp, but the client has no refresh-token flow. The UI clears expired sessions on page load.
-6. **Search coverage (partially fixed):** the local Tamil/common-name resolver is finite (34 mappings); arbitrary Tamil names and spelling variants are not guaranteed to resolve. Live `Mangifera amba` synonym search failed because the GBIF match response uses `status` and `acceptedUsageKey`; corrected on `main` in commit `e68e210`, awaiting live deployment verification.
+6. **Search coverage (partially fixed):** the local Tamil/common-name resolver is finite (34 mappings); arbitrary Tamil names depend on GBIF having that vernacular indexed. Tamil search input now normalizes Unicode format characters and whitespace (`ca574f0`, `885b1ebc`); module checks confirm zero-width characters do not break mapped aliases. Live searches for `வாழை` and a GBIF-indexed Tamil vernacular name returned results. Synonym field handling and matcher escaping were fixed in `2c783e1` and `e68e210`; live verification of those commits is pending.
 
 ## E. Highest-priority next action
 
