@@ -173,6 +173,7 @@ export async function searchGlobalPlantSpecies(term, offset = 0, limit = 24) {
     const englishName = names.en || item.vernacularName || item.canonicalName || item.scientificName;
     const tamilName = names.ta || "";
     const scientificName = item.scientificName || item.canonicalName;
+    const canonicalScientificName = item.canonicalName || item.scientificName;
     const isHybrid = /[×✕]/.test(scientificName || "");
     return {
       id: `gbif-${item.key}`,
@@ -180,6 +181,7 @@ export async function searchGlobalPlantSpecies(term, offset = 0, limit = 24) {
       name: englishName,
       tamil_name: tamilName,
       scientific_name: scientificName,
+      canonical_scientific_name: canonicalScientificName,
       family: item.family || "",
       genus: item.genus || "",
       kingdom: item.kingdom || "Plantae",
