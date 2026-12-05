@@ -7,7 +7,7 @@
 - Confirm the GitHub Pages deployment includes the fixed `src/ui.js`.
 - Confirm `initialise()` runs, the Supabase query succeeds, and published cards render.
 - Re-test the `Mangifera amba` synonym after Pages deploys `e68e210`; verify accepted `Mangifera indica` appears.
-- Test user-reported Tamil words not in the 35 local mappings; GBIF can only return Tamil common names it has indexed.
+- Test user-reported Tamil words not in the 35 local mappings; the resolver contains 37 local mappings and GBIF can only return other Tamil names it has indexed.
 - Verify GBIF taxon-linked image selection, Commons retry after a broken card or dialog image, image-credit links, and the unavailable-image state on live profiles.
 - Exercise English, Tamil, scientific-name GBIF searches, pagination, profile opening, and enrichment.
 - Capture console and failed network requests.
@@ -31,10 +31,10 @@
 ## Stage 2 — Search reliability and coverage
 
 - Migrate the legacy GBIF Species API integration toward the documented Taxon API.
-- Add tested matching for accepted names, synonyms, infraspecific taxa, hybrids, cultivars, common names, Tamil aliases, and spelling variants; keep taxonomic rank/status explicit.
+- Add tested matching for accepted names, synonyms, infraspecific taxa, hybrids, cultivars, common names, Tamil aliases, and spelling variants; keep taxonomic rank/status explicit. Banana now resolves to an accepted Musa hybrid and related parental taxa, but common-name coverage still needs taxonomist review.
 - Deduplicate results across pages and make loading/error states resilient to repeated submissions. A request counter now protects against stale responses; add runtime coverage.
 - Measure API behavior and rate limits for common search classes.
-- Audit actual GBIF and Commons images for taxon match, attribution, licence, and chart/figure false positives.
+- Audit actual GBIF and Commons images for taxon match, attribution, licence, and chart/figure false positives. Source links are now restricted to HTTP/HTTPS in card and life-cycle image credits.
 - Add filters for botanical group and useful taxonomic ranks while keeping broad coverage.
 - Keep the result catalogue dynamic; do not replace it with a short hardcoded list.
 
