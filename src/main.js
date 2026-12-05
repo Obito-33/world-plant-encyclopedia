@@ -168,8 +168,8 @@ function renderPlantGridInto(fragment, plants, onSelect) {
   });
 }
 
-async function loadGlobalSpecies({ append = false } = {}) {
-  const term = $("#globalSearchInput").value.trim();
+async function loadGlobalSpecies({ append = false, term = "" } = {}) {
+  term = (term || $("#searchInput").value).trim();
   if (!term || (append && state.globalLoading)) return;
   const requestId = append ? state.globalRequestId : ++state.globalRequestId;
   state.globalQuery = term;
@@ -225,21 +225,42 @@ async function initialise() {
 
 $("#searchInput").addEventListener("input", event => {
   state.searchTerm = event.currentTarget.value;
+  state.category = "";
+  state.globalRequestId += 1;
+  state.globalLoading = false;
+  state.globalQuery = "";
+  state.globalResults = [];
+  state.globalOffset = 0;
+  state.globalTotal = 0;
+  document.querySelectorAll(".category").forEach(button => {
+    button.classList.remove("active");
+    button.setAttribute("aria-pressed", "false");
+  });
   render();
+  renderGlobalResults();
 });
 
 $("#searchForm").addEventListener("submit", event => {
   event.preventDefault();
   const term = $("#searchInput").value.trim();
   state.searchTerm = term;
+  state.category = "";
+  document.querySelectorAll(".category").forEach(button => {
+    button.classList.remove("active");
+    button.setAttribute("aria-pressed", "false");
+  });
   render();
 
   if (term) {
-    // The hero search now searches the worldwide index as well as the local collection.
-    $("#globalSearchInput").value = term;
     $("#global-explorer").scrollIntoView({ behavior: "smooth", block: "start" });
-    loadGlobalSpecies();
+    loadGlobalSpecies({ term });
   } else {
+    state.globalRequestId += 1;
+    state.globalQuery = "";
+    state.globalResults = [];
+    state.globalOffset = 0;
+    state.globalTotal = 0;
+    renderGlobalResults();
     $("#explore").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 });
@@ -255,12 +276,18 @@ document.querySelectorAll(".category").forEach(button => {
 $("#showAll").addEventListener("click", () => {
   state.category = "";
   state.searchTerm = "";
+  state.globalRequestId += 1;
+  state.globalQuery = "";
+  state.globalResults = [];
+  state.globalOffset = 0;
+  state.globalTotal = 0;
   $("#searchInput").value = "";
   document.querySelectorAll(".category").forEach(button => {
     button.classList.remove("active");
     button.setAttribute("aria-pressed", "false");
   });
   render();
+  renderGlobalResults();
 });
 
 $("#detailClose").addEventListener("click", closePlantDialog);
@@ -269,10 +296,6 @@ document.addEventListener("keydown", event => {
   if (event.key === "Escape") closePlantDialog();
 });
 
-$("#globalSearchForm").addEventListener("submit", event => {
-  event.preventDefault();
-  loadGlobalSpecies();
-});
 $("#language").addEventListener("change", event => {
   document.documentElement.lang = event.currentTarget.value;
   refreshOpenPlantDialog();
