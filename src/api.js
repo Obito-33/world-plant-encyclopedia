@@ -111,6 +111,7 @@ export async function searchGlobalPlantSpecies(term, offset = 0, limit = 24) {
   const query = new URLSearchParams({
     q: resolved.query,
     rank: "SPECIES",
+    status: "ACCEPTED",
     highertaxon_key: "6",
     limit: String(limit),
     offset: String(offset)
@@ -281,7 +282,7 @@ export async function fetchGlobalPlantDetails(key) {
         status: item.taxonomicStatus || "Synonym"
       })),
     media: media
-      .filter(item => item.type === "StillImage" && item.identifier && /^https?:\\/\\//i.test(item.identifier))
+      .filter(item => item.type === "StillImage" && item.identifier && /^https?:\/\//i.test(item.identifier))
       .slice(0, 8)
       .map(item => ({
         url: item.identifier,
