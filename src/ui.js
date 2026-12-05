@@ -506,7 +506,7 @@ function renderPlantKnowledge(data) {
     }
 
     const stages = (data.plant_life_cycle_stages || [])
-      .filter(stage => !stage.language_code || stage.language_code === language || language === "en")
+      .filter(stage => !stage.language_code || stage.language_code === language)
       .sort((a, b) => a.stage_order - b.stage_order);
     if (stages.length) {
       const cycleTitle = document.createElement("h4");
