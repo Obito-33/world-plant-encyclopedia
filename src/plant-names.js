@@ -40,6 +40,7 @@ const PLANT_NAMES = [
 const normalize = value => String(value || "")
   .normalize("NFC")
   .replace(/\p{Cf}/gu, "")
+  .replace(/[×✕]/gu, "x")
   .replace(/\s+/gu, " ")
   .trim()
   .toLocaleLowerCase();
