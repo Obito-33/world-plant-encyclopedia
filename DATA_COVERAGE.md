@@ -8,7 +8,7 @@ This report separates source-code inventory from live database coverage. The con
 |---|---:|---|
 | Published curated plant records | 5 | The live site reported “5 published plants loaded” during browser verification on 2026-12-05. |
 | Accepted Plantae species discoverable through GBIF | Not measured | Search is live and query-dependent; no complete GBIF count was requested or retrieved. |
-| Local English/Tamil/common-name mappings | 34 | Static entries in `src/plant-names.js`; this is a resolver list, not catalogue coverage. |
+| Local English/Tamil/common-name mappings | 35 | Static entries in `src/plant-names.js`; this is a resolver list, not catalogue coverage. |
 | Starter anatomy profiles in the migration seed | 5 | Aloe Vera, Lotus, Neem, Rose, and Tulsi are defined in the migration. The seed joins against existing plant rows, so inserted-row count is unknown. |
 | Starter anatomy records marked reviewed by the seed | 0 | New seed rows are inserted with `reviewed = false`; pre-existing rows may retain their prior review state. |
 | Life-cycle stage rows | Not measured | The migration backfills from existing anatomy JSON and leaves existing conflicting rows unchanged. |
