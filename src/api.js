@@ -219,7 +219,7 @@ export async function fetchGlobalPlantMedia(key, scientificName, commonNames = [
       title: item.title || "Species image",
       creator: item.creator || "",
       license: item.license || "",
-      source: item.references || ""
+      source: item.references || `https://www.gbif.org/species/${key}`
     }));
 }
 
@@ -312,7 +312,7 @@ export async function fetchGlobalPlantDetails(key) {
         title: item.title || "Species image",
         creator: item.creator || "",
         license: item.license || "",
-        source: item.references || ""
+        source: item.references || `https://www.gbif.org/species/${key}`
       })),
     speciesProfiles: profiles.slice(0, 12).map(item => ({
       description: item.description || "",
