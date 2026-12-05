@@ -1,4 +1,5 @@
 const PLANT_NAMES = [
+  { scientific: "Punica granatum", en: "Pomegranate", ta: "மாதுளை", aliases: ["pomegranate", "மாதுளை"] },
   { scientific: "Vitis vinifera", en: "Grapes", ta: "திராட்சை", aliases: ["grape", "grapes", "திராட்சை"] },
   { scientific: "Cicer arietinum", en: "Chickpea", ta: "கொண்டைக்கடலை", aliases: ["chickpea", "chickpeas", "bengal gram", "garbanzo", "கொண்டைக்கடலை"] },
   { scientific: "Cajanus cajan", en: "Pigeon pea", ta: "துவரை", aliases: ["pigeon pea", "red gram", "துவரை"] },
