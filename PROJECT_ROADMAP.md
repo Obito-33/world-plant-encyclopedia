@@ -9,6 +9,7 @@
 - Re-test the `Mangifera amba` synonym after Pages deploys `e68e210`; verify accepted `Mangifera indica` appears.
 - Test user-reported Tamil names not covered by the 37 local mappings; other names depend on GBIF vernacular-name indexing.
 - Verify GBIF taxon-linked image selection, Commons retry after a broken card or dialog image, image-credit links, and the unavailable-image state on live profiles.
+- Observe request volume and failure behavior with the four-at-a-time image lookup cap against the live provider.
 - Exercise English, Tamil, scientific-name GBIF searches, pagination, profile opening, language switching, focus trapping/restoration, and enrichment.
 - Capture console and failed network requests.
 - Add a repeatable static check and browser smoke test; no workflow/test harness was found in the inspected source paths.
