@@ -107,31 +107,26 @@ export async function searchGlobalPlantSpecies(term, offset = 0, limit = 24) {
   const data = await response.json();
   let exactTaxon = null;
 
-  // For known common names, ask GBIF's strict matcher for the intended taxon.
-  // This prevents a hybrid taxon from appearing before the ordinary crop species.
-  if (resolved.scientific && offset === 0) {
+  // Resolve exact binomials and known common names through GBIF's backbone.
+  // GBIF reports a matched synonym separately and supplies acceptedUsageKey.
+  const matchName = resolved.scientific || (/^[A-Z][a-z-]+\\s+[a-z-]+(?:\\s+[×x][a-z-]+)?$/.test(term.trim()) ? term.trim() : "");
+  if (matchName && offset === 0) {
     try {
-      const matchQuery = new URLSearchParams({
-        name: resolved.scientific,
-        strict: "true",
-        kingdom: "Plantae"
-      });
+      const matchQuery = new URLSearchParams({ name: matchName, strict: "true", kingdom: "Plantae" });
       const matchResponse = await fetchWithTimeout(`https://api.gbif.org/v1/species/match?${matchQuery}`);
       if (matchResponse.ok) {
         const match = await matchResponse.json();
-        if (
-          match.kingdom === "Plantae" &&
-          match.rank === "SPECIES" &&
-          match.taxonomicStatus === "ACCEPTED" &&
-          match.usageKey
-        ) {
-          exactTaxon = {
-            key: match.usageKey,
-            scientificName: match.scientificName || resolved.scientific,
-            canonicalName: match.canonicalName || resolved.scientific,
+        const status = match.status || match.taxonomicStatus;
+        const acceptedKey = status === "SYNONYM" ? match.acceptedUsageKey : match.usageKey;
+        if (match.kingdom === "Plantae" && match.rank === "SPECIES" && acceptedKey) {
+          const acceptedResult = (data.results || []).find(item => item.key === acceptedKey);
+          exactTaxon = acceptedResult || {
+            key: acceptedKey,
+            scientificName: match.species || match.scientificName || match.canonicalName || matchName,
+            canonicalName: match.species || match.canonicalName || matchName,
             kingdom: match.kingdom,
             rank: match.rank,
-            taxonomicStatus: match.taxonomicStatus,
+            taxonomicStatus: "ACCEPTED",
             family: match.family,
             genus: match.genus
           };
