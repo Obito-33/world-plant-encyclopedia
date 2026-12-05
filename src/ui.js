@@ -1,6 +1,6 @@
 import { CONFIG } from "./config.js";
 import { resolvePlantImage } from "./images.js";
-import { fetchGlobalPlantDetails, fetchPlantKnowledge, fetchPublishedPlantKnowledgeByScientificName } from "./api.js";
+import { fetchGlobalPlantDetails, fetchPlantKnowledge, fetchPublishedPlantKnowledgeByScientificName, searchCommonsImage } from "./api.js";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 let detailRequestId = 0;
@@ -84,6 +84,35 @@ export function openPlantDialog(plant, imageElement) {
   const requestId = ++detailRequestId;
   const translation = plant.translations?.[$("#language").value] || {};
   const detailImage = $("#detailImage");
+  detailImage.dataset.commonsRetried = "false";
+  detailImage.onerror = async () => {
+    if (detailImage.dataset.commonsRetried === "true") {
+      detailImage.src = CONFIG.fallbackImage;
+      detailImage.alt = `No verified species image available for ${plant.name || "this plant"}`;
+      imageCredit.textContent = "No verified species-specific image is currently available.";
+      return;
+    }
+    detailImage.dataset.commonsRetried = "true";
+    try {
+      const fallback = await searchCommonsImage(plant);
+      if (requestId !== detailRequestId || !modal.classList.contains("open")) return;
+      if (!fallback) throw new Error("No Commons image found");
+      detailImage.src = fallback.url;
+      detailImage.alt = fallback.title || `${plant.name || "Plant"} — Wikimedia Commons image`;
+      const link = document.createElement("a");
+      link.href = fallback.sourceUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = `Image: ${fallback.creator} · ${fallback.license}`;
+      imageCredit.replaceChildren(link);
+      imageCredit.hidden = false;
+    } catch (error) {
+      if (requestId !== detailRequestId) return;
+      detailImage.src = CONFIG.fallbackImage;
+      detailImage.alt = `No verified species image available for ${plant.name || "this plant"}`;
+      imageCredit.textContent = "No verified species-specific image is currently available.";
+    }
+  };
   detailImage.src = imageElement?.src || plant.image_url || CONFIG.fallbackImage;
   const imageState = imageElement?.dataset.imageState || (plant.image_url ? "provided" : "pending");
   const imageCredit = $("#detailImageCredit");
