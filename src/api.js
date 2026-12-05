@@ -114,35 +114,40 @@ export async function searchGlobalPlantSpecies(term, offset = 0, limit = 24) {
     throw new Error(`Global species service returned ${response.status}`);
   }
   const data = await response.json();
-  let exactTaxon = null;
-
-  // Resolve exact binomials and known common names through GBIF's backbone.
-  // GBIF reports a matched synonym separately and supplies acceptedUsageKey.
-  const matchName = resolved.scientific || (/^[A-Z][a-z-]+\s+[a-z-]+(?:\s+[×x][a-z-]+)?$/.test(term.trim()) ? term.trim() : "");
-  if (matchName && offset === 0) {
-    try {
-      const matchQuery = new URLSearchParams({ name: matchName, strict: "true", kingdom: "Plantae" });
-      const matchResponse = await fetchWithTimeout(`https://api.gbif.org/v1/species/match?${matchQuery}`);
-      if (matchResponse.ok) {
+  const exactTaxa = [];
+  // A common name can refer to more than one accepted taxon. For example,
+  // cultivated bananas include distinct hybrid and Musa acuminata lineages.
+  // Resolve each mapped scientific name through GBIF instead of assigning one
+  // common name to a single taxon.
+  const scientificMatches = [...new Set([
+    resolved.scientific,
+    ...(resolved.relatedScientific || []),
+    /^[A-Z][a-z-]+\s+[a-z-]+(?:\s+[×x][a-z-]+)?$/.test(term.trim()) ? term.trim() : ""
+  ].filter(Boolean))];
+  if (scientificMatches.length && offset === 0) {
+    for (const matchName of scientificMatches) {
+      try {
+        const matchQuery = new URLSearchParams({ name: matchName, strict: "true", kingdom: "Plantae" });
+        const matchResponse = await fetchWithTimeout(`https://api.gbif.org/v1/species/match?${matchQuery}`);
+        if (!matchResponse.ok) continue;
         const match = await matchResponse.json();
         const status = match.status || match.taxonomicStatus;
         const acceptedKey = status === "SYNONYM" ? match.acceptedUsageKey : match.usageKey;
-        if (match.kingdom === "Plantae" && match.rank === "SPECIES" && acceptedKey) {
-          const acceptedResult = (data.results || []).find(item => item.key === acceptedKey);
-          exactTaxon = acceptedResult || {
-            key: acceptedKey,
-            scientificName: match.species || match.scientificName || match.canonicalName || matchName,
-            canonicalName: match.species || match.canonicalName || matchName,
-            kingdom: match.kingdom,
-            rank: match.rank,
-            taxonomicStatus: "ACCEPTED",
-            family: match.family,
-            genus: match.genus
-          };
-        }
+        if (match.kingdom !== "Plantae" || match.rank !== "SPECIES" || !acceptedKey || exactTaxa.some(item => item.key === acceptedKey)) continue;
+        const acceptedResult = (data.results || []).find(item => item.key === acceptedKey);
+        exactTaxa.push(acceptedResult || {
+          key: acceptedKey,
+          scientificName: match.species || match.scientificName || match.canonicalName || matchName,
+          canonicalName: match.species || match.canonicalName || matchName,
+          kingdom: match.kingdom,
+          rank: match.rank,
+          taxonomicStatus: "ACCEPTED",
+          family: match.family,
+          genus: match.genus
+        });
+      } catch (error) {
+        console.warn("Strict GBIF name match unavailable; using search results:", matchName, error);
       }
-    } catch (error) {
-      console.warn("Strict GBIF name match unavailable; using search results:", error);
     }
   }
 
@@ -151,9 +156,8 @@ export async function searchGlobalPlantSpecies(term, offset = 0, limit = 24) {
     item.rank === "SPECIES" &&
     item.taxonomicStatus === "ACCEPTED"
   );
-  const combined = exactTaxon
-    ? [exactTaxon, ...accepted.filter(item => item.key !== exactTaxon.key)]
-    : accepted;
+  const exactKeys = new Set(exactTaxa.map(item => item.key));
+  const combined = [...exactTaxa, ...accepted.filter(item => !exactKeys.has(item.key))];
 
   const results = combined.map(item => {
     const names = getBilingualPlantNames(item.canonicalName || item.scientificName);
@@ -173,7 +177,7 @@ export async function searchGlobalPlantSpecies(term, offset = 0, limit = 24) {
       genus: item.genus || "",
       kingdom: item.kingdom || "Plantae",
       category: isHybrid ? "Hybrid species" : names.en ? "Food / crop plant" : "Global species",
-      isPreferredMatch: Boolean(exactTaxon && item.key === exactTaxon.key),
+      isPreferredMatch: exactKeys.has(item.key),
       country: "",
       habitat: "",
       description: tamilName
