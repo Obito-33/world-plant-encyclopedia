@@ -5,6 +5,7 @@ const imageCache = new Map();
 const pendingLookups = new Map();
 
 export function resolvePlantImage(plant, imageElement, creditElement) {
+  imageElement.addEventListener("error", () => applyUnavailableImage(plant, imageElement, creditElement), { once: true });
   if (plant.image_url) {
     imageElement.src = plant.image_url;
     return;
@@ -12,14 +13,14 @@ export function resolvePlantImage(plant, imageElement, creditElement) {
 
   const key = String(plant.id || plant.scientific_name || plant.name || "").trim().toLowerCase();
   if (!key) {
-    imageElement.src = CONFIG.fallbackImage;
+    applyUnavailableImage(plant, imageElement, creditElement);
     return;
   }
 
   if (imageCache.has(key)) {
     const cached = imageCache.get(key);
     if (cached) applyImage(cached, imageElement, creditElement);
-    else imageElement.src = CONFIG.fallbackImage;
+    else applyUnavailableImage(plant, imageElement, creditElement);
     return;
   }
 
@@ -29,7 +30,7 @@ export function resolvePlantImage(plant, imageElement, creditElement) {
       // Prefer image media attached to this exact GBIF taxon.
       if (plant.gbifKey) {
         try {
-          const mediaItems = await fetchGlobalPlantMedia(plant.gbifKey);
+          const mediaItems = await fetchGlobalPlantMedia(plant.gbifKey, plant.canonical_scientific_name || plant.scientific_name, [plant.name]);
           const media = mediaItems.find(item => item.url);
           if (media) {
             return {
@@ -63,8 +64,15 @@ export function resolvePlantImage(plant, imageElement, creditElement) {
   lookup.then(result => {
     if (!imageElement.isConnected) return;
     if (result) applyImage(result, imageElement, creditElement);
-    else imageElement.src = CONFIG.fallbackImage;
+    else applyUnavailableImage(plant, imageElement, creditElement);
   });
+}
+
+function applyUnavailableImage(plant, imageElement, creditElement) {
+  imageElement.src = CONFIG.fallbackImage;
+  imageElement.alt = `No verified species image available for ${plant.name || plant.scientific_name || "this plant"}`;
+  creditElement.textContent = "No verified species-specific image is currently available.";
+  creditElement.hidden = false;
 }
 
 function applyImage(result, imageElement, creditElement) {
