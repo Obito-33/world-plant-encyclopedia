@@ -5,14 +5,39 @@ const imageCache = new Map();
 const pendingLookups = new Map();
 
 export function resolvePlantImage(plant, imageElement, creditElement) {
+  const key = String(plant.id || plant.scientific_name || plant.name || "").trim().toLowerCase();
   imageElement.dataset.imageState = plant.image_url ? "provided" : "pending";
-  imageElement.addEventListener("error", () => applyUnavailableImage(plant, imageElement, creditElement), { once: true });
+  imageElement.addEventListener("error", async () => {
+    if (imageElement.dataset.imageState === "unavailable") return;
+    const currentSource = imageElement.dataset.imageSource || "";
+    if (currentSource.includes("commons.wikimedia.org/wiki/File:") || imageElement.dataset.imageCommonsRetried === "true") {
+      applyUnavailableImage(plant, imageElement, creditElement);
+      return;
+    }
+    imageElement.dataset.imageCommonsRetried = "true";
+    try {
+      const fallback = await searchCommonsImage(plant);
+      if (fallback) {
+        imageCache.set(key, fallback);
+        imageElement.addEventListener("error", () => applyUnavailableImage(plant, imageElement, creditElement), { once: true });
+        applyImage(fallback, imageElement, creditElement);
+      } else {
+        imageCache.set(key, null);
+        applyUnavailableImage(plant, imageElement, creditElement);
+      }
+    } catch (error) {
+      imageCache.set(key, null);
+      console.warn("Wikimedia fallback image lookup failed:", plant.name, error);
+      applyUnavailableImage(plant, imageElement, creditElement);
+    }
+  });
+
   if (plant.image_url) {
+    imageElement.dataset.imageSource = "profile";
     imageElement.src = plant.image_url;
     return;
   }
 
-  const key = String(plant.id || plant.scientific_name || plant.name || "").trim().toLowerCase();
   if (!key) {
     applyUnavailableImage(plant, imageElement, creditElement);
     return;
@@ -28,7 +53,7 @@ export function resolvePlantImage(plant, imageElement, creditElement) {
   let lookup = pendingLookups.get(key);
   if (!lookup) {
     lookup = (async () => {
-      // Prefer image media attached to this exact GBIF taxon.
+      // Prefer images linked directly to this GBIF taxon.
       if (plant.gbifKey) {
         try {
           const mediaItems = await fetchGlobalPlantMedia(plant.gbifKey, plant.canonical_scientific_name || plant.scientific_name, [plant.name]);
@@ -46,7 +71,6 @@ export function resolvePlantImage(plant, imageElement, creditElement) {
           console.warn("GBIF species image lookup failed:", plant.scientific_name, error);
         }
       }
-      // Use Commons only when this taxon's own record has no usable image.
       return searchCommonsImage(plant);
     })()
       .then(result => {
@@ -79,6 +103,7 @@ function applyUnavailableImage(plant, imageElement, creditElement) {
 
 function applyImage(result, imageElement, creditElement) {
   imageElement.dataset.imageState = "verified";
+  imageElement.dataset.imageSource = result.sourceUrl || "";
   imageElement.src = result.url;
   imageElement.alt = result.title
     ? `${result.title} — ${imageElement.alt || "plant"}`
