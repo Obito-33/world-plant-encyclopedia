@@ -17,7 +17,7 @@ This report separates source-code inventory from live database coverage. The con
 | Safety fact coverage | Not measured | Safety notes exist on uses and preparations; no dedicated safety table or live counts were verified. |
 | Source/reference coverage | Not measured | A `plant_sources` table and GBIF reference display path exist; live record counts and completeness are unknown. |
 | Images with creator/licence attribution | Not measured | Runtime providers may supply attribution; actual rendered record coverage was not tested. |
-| English/Tamil translated profiles | Not measured | Static name mapping has 34 entries, but profile translation completeness depends on live `translations` data. |
+| English/Tamil translated profiles | Not measured | Static name mapping has 35 entries, but profile translation completeness depends on live `translations` data. |
 
 ## Measurement needed
 
