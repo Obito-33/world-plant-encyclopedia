@@ -14,7 +14,8 @@ const PLANT_NAMES = [
   { scientific: "Eleusine coracana", en: "Finger millet", ta: "கேழ்வரகு", aliases: ["finger millet", "ragi", "கேழ்வரகு", "ராகி"] },
   { scientific: "Setaria italica", en: "Foxtail millet", ta: "தினை", aliases: ["foxtail millet", "தினை"] },
   { scientific: "Mangifera indica", en: "Mango", ta: "மாம்பழம்", aliases: ["mango", "மாம்பழம்", "மாங்காய்"] },
-  { scientific: "Musa acuminata", en: "Banana", ta: "வாழைப்பழம்", aliases: ["banana", "வாழைப்பழம்", "வாழை"] },
+  { scientific: "Musa × paradisiaca", en: "Cultivated banana / plantain hybrid", ta: "பயிரிடப்பட்ட வாழை", aliases: ["banana", "bananas", "plantain", "plantains", "வாழைப்பழம்", "வாழை"], relatedScientific: ["Musa acuminata"] },
+  { scientific: "Musa acuminata", en: "Wild banana ancestor", ta: "காட்டு வாழை", aliases: ["wild banana", "musa acuminata", "காட்டு வாழை"] },
   { scientific: "Malus domestica", en: "Apple", ta: "ஆப்பிள்", aliases: ["apple", "ஆப்பிள்"] },
   { scientific: "Psidium guajava", en: "Guava", ta: "கொய்யா", aliases: ["guava", "கொய்யா"] },
   { scientific: "Carica papaya", en: "Papaya", ta: "பப்பாளி", aliases: ["papaya", "pawpaw", "பப்பாளி"] },
@@ -52,7 +53,7 @@ export function resolvePlantSearch(term) {
     normalize(item.scientific) === value
   );
   return match
-    ? { query: match.scientific, en: match.en, ta: match.ta, scientific: match.scientific }
+    ? { query: match.scientific, en: match.en, ta: match.ta, scientific: match.scientific, relatedScientific: match.relatedScientific || [] }
     : { query: normalize(term), en: "", ta: "", scientific: "" };
 }
 
