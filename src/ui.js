@@ -291,6 +291,39 @@ export function openPlantDialog(plant, imageElement) {
       });
       appendInfoSection("Taxonomic references", referenceList.children.length ? referenceList : "No reference list is attached to this GBIF taxon record.");
 
+      // Feed available, species-linked GBIF evidence into the universal profile.
+      // Never infer missing anatomy, uses, recipes, or cultivation requirements.
+      const curated = $("#detailKnowledge");
+      const globalFacts = [
+        ["Habitat & ecology", [...(details.habitats || []), ...profiles.map(item => item.description).filter(Boolean)].join("\\n\\n")],
+        ["Geographic distribution", (details.recordedPlaces || []).join(", ")],
+        ["Conservation status", details.threatStatus ? "GBIF-linked IUCN category: " + details.threatStatus + ". See the taxonomic record and assessment source for scope and date." : ""],
+        ["Identification & diagnostic features", details.description || ""],
+        ["Images & identification references", (details.media || []).length ? (details.media.length + " species-linked image record(s) are available above with credits where supplied.") : ""],
+        ["Scientific synonyms & names", (details.synonyms || []).map(item => item.name).join("; ")]
+      ];
+      globalFacts.forEach(([heading, value]) => {
+        if (!value) return;
+        const section = [...curated.querySelectorAll("section")].find(node =>
+          node.querySelector("h3")?.textContent.trim().toLowerCase() === heading.toLowerCase()
+        );
+        if (!section) return;
+        const note = section.querySelector(".knowledge-status");
+        if (note) {
+          note.textContent = value;
+          note.classList.add("externally-sourced");
+        }
+      });
+      if (curated && details.references?.length) {
+        const sourceSection = [...curated.querySelectorAll("section")].find(node =>
+          node.querySelector("h3")?.textContent.trim().toLowerCase() === "sources & references"
+        );
+        if (sourceSection) {
+          const pending = sourceSection.querySelector(".knowledge-status");
+          if (pending) pending.textContent = "GBIF taxonomic references are listed in the Global botanical data panel above.";
+        }
+      }
+
       const source = $("#detailSource");
       if (details.descriptionSource) {
         const note = document.createElement("p");
