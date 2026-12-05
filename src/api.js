@@ -14,10 +14,11 @@ async function fetchWithTimeout(url, options = {}) {
 function isUsableTaxonImage(item) {
   // GBIF's /species/{key}/media endpoint already links media to this taxon.
   // Keep directly linked photos even when their title omits the scientific name,
-  // but reject clearly non-photographic research graphics.
-  const title = String(item.title || "").toLowerCase();
-  const nonPhotoTerms = ["spectrum", "spectra", "chart", "graph", "plot", "table", "distribution map"];
-  return !nonPhotoTerms.some(term => title.includes(term));
+  // but reject clearly non-photographic research graphics. Word boundaries
+  // avoid rejecting photographs because "photograph" contains "graph".
+  const title = String(item.title || "");
+  const researchGraphicTitle = /\\b(?:spectrum|spectra|chart|graph|plot|table)\\b|\\bdistribution map\\b/i;
+  return !researchGraphicTitle.test(title);
 }
 
 export async function fetchPublishedPlants() {
