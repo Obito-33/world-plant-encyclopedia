@@ -110,12 +110,17 @@ function applyImage(result, imageElement, creditElement) {
     : imageElement.alt;
   creditElement.replaceChildren();
 
-  const link = document.createElement("a");
-  link.href = result.sourceUrl;
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
-  link.textContent = `Image: ${result.creator} · ${result.license}`;
-  link.setAttribute("aria-label", `Image source and license: ${result.creator}, ${result.license}`);
-  creditElement.append(link);
+  const creditText = `Image: ${result.creator} · ${result.license}`;
+  if (/^https?:\/\//i.test(result.sourceUrl || "")) {
+    const link = document.createElement("a");
+    link.href = result.sourceUrl;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = creditText;
+    link.setAttribute("aria-label", `Image source and license: ${result.creator}, ${result.license}`);
+    creditElement.append(link);
+  } else {
+    creditElement.textContent = creditText + " · source link unavailable";
+  }
   creditElement.hidden = false;
 }
