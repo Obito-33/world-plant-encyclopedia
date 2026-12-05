@@ -399,7 +399,7 @@ function renderPlantKnowledge(data) {
     section.append(title);
     if (!records.length) {
       const empty = document.createElement("p");
-      empty.textContent = "No verified entries have been added yet.";
+      empty.textContent = "Not researched yet — verified, species-specific information will be added here with references."
       section.append(empty);
     } else {
       records.filter(item => !item.language_code || item.language_code === language || language === "en")
@@ -419,6 +419,30 @@ function renderPlantKnowledge(data) {
           section.append(article);
         });
     }
+    container.append(section);
+  }
+
+  // A consistent profile framework is displayed for every species, even when
+  // a particular field has not yet been researched or sourced.
+  const universalSections = [
+    ["Identification & diagnostic features", "Distinctive field marks, identification keys, and differences from similar species."],
+    ["Reproduction & propagation", "Species-appropriate reproduction: seeds, spores, bulbs, rhizomes, runners, cuttings, grafting, or other methods."],
+    ["Habitat & ecology", "Natural habitat, ecological relationships, pollinators, dispersal, and environmental requirements."],
+    ["Geographic distribution", "Native range, introduced range, and documented distribution."],
+    ["Conservation status", "Threat category, population trend, threats, and conservation measures."],
+    ["Toxicity & safety", "Known toxic parts, irritants, allergens, safe handling, and evidence-based cautions."],
+    ["Economic & cultural importance", "Food, materials, agriculture, industry, ecosystem services, and documented cultural roles."],
+    ["Images & identification references", "Species-verified images, image credits, licenses, and identification references."]
+  ];
+  for (const [heading, guidance] of universalSections) {
+    const section = document.createElement("section");
+    section.className = "detail-section knowledge-section";
+    const title = document.createElement("h3");
+    title.textContent = heading;
+    const note = document.createElement("p");
+    note.className = "knowledge-status";
+    note.textContent = `Not researched yet — ${guidance}`;
+    section.append(title, note);
     container.append(section);
   }
 }
