@@ -3,6 +3,30 @@ import { fetchGlobalPlantMedia, searchCommonsImage } from "./api.js";
 
 const imageCache = new Map();
 const pendingLookups = new Map();
+const imageLookupQueue = [];
+let activeImageLookups = 0;
+const maxConcurrentImageLookups = 4;
+
+function runLimitedImageLookup(task) {
+  return new Promise((resolve, reject) => {
+    imageLookupQueue.push({ task, resolve, reject });
+    drainImageLookupQueue();
+  });
+}
+
+function drainImageLookupQueue() {
+  while (activeImageLookups < maxConcurrentImageLookups && imageLookupQueue.length) {
+    const { task, resolve, reject } = imageLookupQueue.shift();
+    activeImageLookups += 1;
+    Promise.resolve()
+      .then(task)
+      .then(resolve, reject)
+      .finally(() => {
+        activeImageLookups -= 1;
+        drainImageLookupQueue();
+      });
+  }
+}
 
 export function resolvePlantImage(plant, imageElement, creditElement) {
   const key = String(plant.id || plant.scientific_name || plant.name || "").trim().toLowerCase();
@@ -16,7 +40,7 @@ export function resolvePlantImage(plant, imageElement, creditElement) {
     }
     imageElement.dataset.imageCommonsRetried = "true";
     try {
-      const fallback = await searchCommonsImage(plant);
+      const fallback = await runLimitedImageLookup(() => searchCommonsImage(plant));
       if (fallback) {
         const candidate = { ...fallback, matchType: "name-matched" };
         imageCache.set(key, candidate);
@@ -53,7 +77,7 @@ export function resolvePlantImage(plant, imageElement, creditElement) {
 
   let lookup = pendingLookups.get(key);
   if (!lookup) {
-    lookup = (async () => {
+    lookup = runLimitedImageLookup(async () => {
       // Prefer images linked directly to this GBIF taxon.
       if (plant.gbifKey) {
         try {
@@ -75,7 +99,7 @@ export function resolvePlantImage(plant, imageElement, creditElement) {
       }
       const commonsImage = await searchCommonsImage(plant);
       return commonsImage ? { ...commonsImage, matchType: "name-matched" } : null;
-    })()
+    })
       .then(result => {
         imageCache.set(key, result || null);
         return result;
