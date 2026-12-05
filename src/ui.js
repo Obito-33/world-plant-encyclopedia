@@ -88,13 +88,13 @@ export function openPlantDialog(plant, imageElement) {
   $("#detailCategory").textContent = plant.category || "Plant";
   $("#detailName").textContent = [translation.name || plant.name || "Unnamed plant", plant.tamil_name].filter(Boolean).join(" · ");
   $("#detailScientific").textContent = plant.scientific_name || "";
-  $("#detailDescription").textContent = translation.description || plant.description || "Information will be added soon.";
-  $("#detailAbout").textContent = translation.about || plant.description || "Information will be added soon.";
+  $("#detailDescription").textContent = translation.description || plant.description || "Research pending: no species-specific description is available in this curated profile.";
+  $("#detailAbout").textContent = translation.about || plant.description || "Research pending: no species-specific description is available in this curated profile.";
   $("#detailCommonNames").textContent = plant.tamil_name ? `தமிழ்: ${plant.tamil_name}` : "Loading common names…";
   $("#detailCommonNamesSection").hidden = !plant.gbifKey;
   $("#detailUses").closest(".detail-section").hidden = Boolean(plant.gbifKey);
   $("#detailTranslations").closest(".detail-section").hidden = Boolean(plant.gbifKey);
-  $("#detailUses").textContent = translation.medicinal_uses || plant.medicinal_uses || "Not available yet.";
+  $("#detailUses").textContent = translation.medicinal_uses || plant.medicinal_uses || "Research pending: no source-backed use information is available for this curated profile.";
   $("#detailGlobalKnowledge").replaceChildren();
 
   const facts = [
@@ -119,7 +119,7 @@ export function openPlantDialog(plant, imageElement) {
   const languages = Object.keys(plant.translations || {});
   $("#detailTranslations").textContent = languages.length
     ? `Translation data available: ${languages.join(", ")}`
-    : "More translations will be added soon.";
+    : "Translation status: no English or Tamil translation is recorded for this curated profile.";
 
   const source = $("#detailSource");
   source.replaceChildren();
@@ -171,7 +171,7 @@ export function openPlantDialog(plant, imageElement) {
       $("#detailCommonNames").textContent = bilingualNames.length
         ? bilingualNames.join(" | ")
         : "No common names are recorded in this GBIF entry.";
-      $("#detailDescription").textContent = details.description || "No descriptive text is available in this taxonomic record.";
+      $("#detailDescription").textContent = details.description || "Research pending: GBIF has no descriptive text for this taxon in the records queried.";
       $("#detailAbout").textContent = details.habitats.length
         ? `Recorded habitat / life-form information: ${details.habitats.join(", ")}.`
         : "Taxonomic information supplied by the GBIF Backbone Taxonomy.";
@@ -540,7 +540,7 @@ function renderPlantKnowledge(data) {
     section.append(title);
     if (!records.length) {
       const empty = document.createElement("p");
-      empty.textContent = ({ "Uses & purposes": "General plant-use categories include food, fodder, materials, fibre, timber, ornamental horticulture, habitat support, soil protection and other ecosystem services. These are categories only, not confirmed uses of this particular species.", "Preparation & cooking": "Food use must be confirmed for the exact species and plant part. Some plants are poisonous or require specialised processing. Do not eat or prepare this plant based on a common name or general botanical information; no species-specific edible use is verified here.", "Cultivation & growing": "Cultivation is determined by species-specific needs: propagation method, sowing season, soil texture and pH, drainage, sunlight, water, temperature, climate, spacing, nutrition and harvest stage. These requirements vary greatly, so genus-level or general advice should not be treated as this species’ growing instructions.", "Sources & references": "The linked GBIF taxonomic record provides a starting point for accepted name, classification, synonyms, occurrence data and any references attached to the taxon. Anatomy, cultivation, uses, preparation and safety statements should each be supported by sources that directly discuss this species and topic." })[heading] || "No verified entry is currently available for this section.")
+      empty.textContent = ({ "Uses & purposes": "General plant-use categories include food, fodder, materials, fibre, timber, ornamental horticulture, habitat support, soil protection and other ecosystem services. These are categories only, not confirmed uses of this particular species.", "Preparation & cooking": "Food use must be confirmed for the exact species and plant part. Some plants are poisonous or require specialised processing. Do not eat or prepare this plant based on a common name or general botanical information; no species-specific edible use is verified here.", "Cultivation & growing": "Cultivation is determined by species-specific needs: propagation method, sowing season, soil texture and pH, drainage, sunlight, water, temperature, climate, spacing, nutrition and harvest stage. These requirements vary greatly, so genus-level or general advice should not be treated as this species’ growing instructions.", "Sources & references": "The linked GBIF taxonomic record provides a starting point for accepted name, classification, synonyms, occurrence data and any references attached to the taxon. Anatomy, cultivation, uses, preparation and safety statements should each be supported by sources that directly discuss this species and topic." })[heading] || "Research pending: no verified entry is currently available for this section.";
       section.append(empty);
     } else {
       records.filter(item => !item.language_code || item.language_code === language || language === "en")
