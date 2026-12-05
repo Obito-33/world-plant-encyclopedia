@@ -126,6 +126,8 @@
   .plant-detail-panel{position:relative;z-index:1;width:min(900px,100%);max-height:min(92vh,1000px);overflow:auto;border-radius:22px;background:var(--paper);box-shadow:0 30px 100px #0005;animation:panel-in .28s cubic-bezier(.2,.8,.2,1) both}
   .detail-close{position:absolute;z-index:2;top:1rem;right:1rem;width:42px;height:42px;border:1px solid #ffffff80;border-radius:50%;background:#ffffffed;color:var(--forest);font-size:1.8rem;line-height:1}
   .detail-image{width:100%;height:350px;object-fit:cover;background:var(--cream)}
+  .detail-image-credit{padding:.55rem clamp(1.25rem,4vw,2.6rem) 0;color:var(--muted);font-size:.7rem;overflow-wrap:anywhere}
+  .detail-image-credit a{color:var(--moss);font-weight:700}
   .detail-content{padding:2rem clamp(1.25rem,4vw,2.6rem) 2.6rem}
   .detail-content h2{margin:.8rem 0 .25rem;font:700 clamp(2rem,4vw,2.8rem) var(--serif);color:var(--forest)}
   .detail-scientific{color:var(--muted);font-style:italic}
